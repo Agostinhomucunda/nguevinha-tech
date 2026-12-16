@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Compass, Medal, Send, UserPlus, Users } from "lucide-react";
+import { ArrowRight, Compass, Medal, Send, Trophy, UserPlus, Users } from "lucide-react";
 import { ChallengeCard, CoverBand } from "@/components/ChallengeCard";
 import { Mascot } from "@/components/Mascot";
 import { Badge, Button, Card, DemoTag } from "@/components/ui";
@@ -76,7 +76,7 @@ export default function Landing() {
           <Mascot pose="trofeu" className="mx-auto h-48 w-auto" />
           <div>
             <h2 className="text-2xl font-bold">Vencedores recentes</h2>
-            <ul className="mt-3 space-y-1 text-sm text-white/85">{winners.filter((w) => w.place === 1 && w.consent).slice(0, 3).map((w) => <li key={w.id}>🥇 <strong>{w.name}</strong> — {w.challenge} ({w.edition})</li>)}</ul>
+            <ul className="mt-3 space-y-2 text-sm text-white/85">{winners.filter((w) => w.place === 1 && w.consent).slice(0, 3).map((w) => <li key={w.id} className="flex items-center gap-2"><Trophy className="h-4 w-4 shrink-0 text-gold" aria-hidden /><strong>{w.name}</strong><span>— {w.challenge} ({w.edition})</span></li>)}</ul>
             <Button href="/hall-da-fama" variant="gold" className="mt-4">Visitar o Hall da Fama</Button>
           </div>
         </div>

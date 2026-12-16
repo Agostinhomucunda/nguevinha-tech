@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Award } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
 import { useToast } from "@/components/Toast";
@@ -15,7 +16,7 @@ export function ProfileView({ p, own }: { p: Person; own?: boolean }) {
         <Card><h2 className="font-semibold">Competências e interesses</h2><div className="mt-2 flex flex-wrap gap-1.5">{p.skills.map((s) => <Badge key={s}>{s}</Badge>)}{p.interests.map((s) => <Badge key={s} tone="gray">{s}</Badge>)}</div></Card>
         <Card><h2 className="font-semibold">Portfólio</h2><p className="mt-1 text-sm text-muted">Só mostramos trabalhos que o autor autorizou publicar. <Link href="/biblioteca" className="text-brand underline">Ver biblioteca</Link></p></Card>
       </div>
-      <aside className="space-y-4"><Card><h2 className="font-semibold">Conquistas</h2>{p.badges.length ? <ul className="mt-2 space-y-1 text-sm">{p.badges.map((b) => <li key={b}>🏅 {b}</li>)}</ul> : <p className="mt-1 text-sm text-muted">Ainda sem conquistas.</p>}</Card><div className="flex justify-center"><Mascot pose="joinha" className="h-36 w-auto" /></div></aside>
+      <aside className="space-y-4"><Card><h2 className="font-semibold">Conquistas</h2>{p.badges.length ? <ul className="mt-2 space-y-1 text-sm">{p.badges.map((b) => <li key={b} className="flex items-center gap-2"><Award className="h-4 w-4 text-gold-hover" />{b}</li>)}</ul> : <p className="mt-1 text-sm text-muted">Ainda sem conquistas.</p>}</Card><div className="flex justify-center"><Mascot pose="joinha" className="h-36 w-auto" /></div></aside>
     </div>
   );
 }

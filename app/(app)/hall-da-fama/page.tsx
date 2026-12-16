@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Award, Medal, Trophy } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { Badge, Card, ErrorState, PageHeader, Select, Spinner } from "@/components/ui";
 import { useAsync } from "@/lib/useAsync";
@@ -16,7 +17,7 @@ export default function Page() {
     <>
       <PageHeader title="Hall da Fama" subtitle="Vencedores e menções de todas as edições. Só aparecem nomes de quem deu consentimento." />
       <div className="mb-6 flex items-center justify-between rounded-card bg-brand-deep p-5 text-white"><div className="grid max-w-md grid-cols-2 gap-3 text-brand-deep"><Select label="Edição" options={["Todas", "2026", "2025"]} value={year} onChange={(e) => setYear(e.target.value)} /><Select label="Categoria" options={["Todas", "Tecnologia", "Design", "Conteúdo", "Educação"]} value={cat} onChange={(e) => setCat(e.target.value)} /></div><Mascot pose="trofeu" className="hidden h-32 w-auto sm:block" /></div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((w) => <Card key={w.id}><div className="text-2xl">{w.place === 1 ? "🥇" : w.place === 2 ? "🥈" : w.place === 3 ? "🥉" : "🏅"}</div><h2 className="mt-1 font-semibold text-brand-dark">{w.consent ? w.name : "Participante (nome não publicado)"}</h2><p className="text-sm text-muted">{w.challenge}</p><div className="mt-2 flex gap-2"><Badge>{w.category}</Badge><Badge tone="gray">{w.edition}</Badge></div></Card>)}</div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((w) => <Card key={w.id}><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">{w.place === 1 ? <Trophy className="h-6 w-6 text-gold-hover" /> : w.place === 2 ? <Medal className="h-6 w-6" /> : <Award className="h-6 w-6 text-muted" />}</div><h2 className="mt-3 font-semibold text-brand-dark">{w.consent ? w.name : "Participante (nome não publicado)"}</h2><p className="text-sm text-muted">{w.challenge}</p><div className="mt-2 flex gap-2"><Badge>{w.category}</Badge><Badge tone="gray">{w.edition}</Badge></div></Card>)}</div>
       {list.length === 0 && <p className="text-sm text-muted">Sem registos para estes filtros.</p>}
     </>
   );

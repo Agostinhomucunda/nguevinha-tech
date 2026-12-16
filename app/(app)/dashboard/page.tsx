@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Award, CalendarDays, ChevronRight, Medal, Trophy } from "lucide-react";
 import { ChallengeCard } from "@/components/ChallengeCard";
 import { Mascot } from "@/components/Mascot";
 import { Badge, Button, Card, ErrorState, ProgressBar, Spinner } from "@/components/ui";
@@ -28,12 +29,18 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div><h1 className="text-3xl font-extrabold text-brand-dark">Bom dia, {first}!</h1><p className="text-muted">Tens {parts.length} participação(ões) e {soon.length + 1} desafios abertos a explorar.</p></div>
         {featured && (
-          <Card className="grid items-center gap-4 bg-brand-soft sm:grid-cols-[auto_1fr]">
-            <Mascot pose="apontando" className="mx-auto h-40 w-auto" />
-            <div><Badge tone="gold">Desafio em destaque · {featured.category}</Badge><h2 className="mt-2 text-xl font-bold text-brand-dark">{featured.title}</h2><p className="text-sm text-muted">Termina em {timeLeftLabel(featured.deadline)} · {featured.participants} participantes</p><div className="mt-3 flex gap-2"><Button href={`/desafios/${featured.id}/participar`} variant="gold" size="sm">Participar</Button><Button href={`/desafios/${featured.id}`} variant="outline" size="sm">Detalhes</Button></div></div>
+          <Card className="relative overflow-hidden border-white/70 bg-gradient-to-br from-white via-brand-soft/80 to-[#f7efff] p-0 shadow-xl backdrop-blur-md">
+            <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-brand/10 blur-2xl" />
+            <div className="relative grid items-center gap-5 p-5 sm:grid-cols-[180px_1fr] sm:p-6">
+              <div className="relative flex min-h-36 items-center justify-center overflow-hidden rounded-2xl bg-brand-deep/95"><div className="pattern-dots absolute inset-0 opacity-30" /><Mascot pose="apontando" className="relative z-10 h-36 w-auto drop-shadow-xl" /></div>
+              <div><div className="flex flex-wrap items-center gap-2"><Badge tone="gold">Desafio em destaque</Badge><Badge>{featured.category}</Badge></div><h2 className="mt-2 text-2xl font-bold text-brand-dark">{featured.title}</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{featured.summary}</p><div className="mt-3 flex flex-wrap gap-3 text-xs text-muted"><span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4 text-brand" />Termina em {timeLeftLabel(featured.deadline)}</span><span>{featured.participants} participantes</span></div>
+                <div className="mt-4 grid max-w-xl grid-cols-3 gap-2 rounded-2xl border border-brand/10 bg-white/70 p-2 backdrop-blur"><Prize icon={<Trophy className="h-4 w-4" />} label="1.º lugar" value={featured.prizes.first} tone="text-gold-hover" /><Prize icon={<Medal className="h-4 w-4" />} label="2.º lugar" value={featured.prizes.second} tone="text-brand" /><Prize icon={<Award className="h-4 w-4" />} label="3.º lugar" value={featured.prizes.third} tone="text-muted" /></div>
+                <div className="mt-4 flex flex-wrap gap-2"><Button href={`/desafios/${featured.id}/participar`} variant="gold" size="sm">Participar agora</Button><Button href={`/desafios/${featured.id}`} variant="outline" size="sm">Ver todos os detalhes <ChevronRight className="h-4 w-4" /></Button></div>
+              </div>
+            </div>
           </Card>
         )}
-        <section><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><Link href="/desafios" className="text-sm text-brand hover:underline">Ver todos</Link></div><div className="grid gap-4 sm:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} />)}</div></section>
+        <section><div className="mb-3 flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><Link href="/desafios" className="text-sm font-semibold text-brand hover:underline">Ver todos</Link></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} />)}</div></section>
         <section><h2 className="mb-3 text-lg font-bold text-brand-dark">Atividade nas tuas comunidades</h2><Card className="divide-y divide-line p-0">{com.slice(0, 3).map((c) => <Link key={c.id} href={`/comunidades/${c.id}`} className="flex items-center justify-between p-4 hover:bg-brand-soft"><div><p className="font-medium">{c.name}</p><p className="text-xs text-muted">{c.members} membros</p></div><span className="text-xs text-brand">Abrir</span></Link>)}</Card></section>
       </div>
       <aside className="space-y-4">
@@ -44,4 +51,8 @@ export default function Dashboard() {
       </aside>
     </div>
   );
+}
+
+function Prize({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: string }) {
+  return <div className="min-w-0 text-center"><div className={`mx-auto flex w-fit items-center gap-1 ${tone}`}>{icon}<span className="text-[11px] font-semibold">{label}</span></div><p className="mt-0.5 truncate text-xs font-bold text-brand-dark" title={value}>{value}</p></div>;
 }
