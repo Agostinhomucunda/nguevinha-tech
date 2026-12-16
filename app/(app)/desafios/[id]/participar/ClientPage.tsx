@@ -48,7 +48,7 @@ function Join({ c }: { c: Challenge }) {
   return (
     <>
       <Crumbs items={[["Desafios", "/desafios"], [c.title, `/desafios/${c.id}`], ["Participar"]]} />
-      <ol className="mb-6 flex gap-4 text-sm" aria-label="Passos">{["Regras", "Modalidade", "Confirmar"].map((s, i) => <li key={s} aria-current={step === i + 1 ? "step" : undefined} className={`flex items-center gap-2 ${step >= i + 1 ? "font-semibold text-brand" : "text-muted"}`}><span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${step >= i + 1 ? "bg-gold text-brand-deep" : "bg-gray-200"}`}>{i + 1}</span>{s}</li>)}</ol>
+      <ol className="sticky top-0 z-30 mb-6 flex gap-2 overflow-x-auto rounded-xl border border-line bg-white/95 p-3 text-xs shadow-sm backdrop-blur sm:gap-4 sm:text-sm" aria-label={`Passo ${step} de 3: ${["Regras", "Modalidade", "Confirmar"][step-1]}`}>{["Regras", "Modalidade", "Confirmar"].map((s, i) => <li key={s} aria-current={step === i + 1 ? "step" : undefined} className={`flex items-center gap-2 ${step >= i + 1 ? "font-semibold text-brand" : "text-muted"}`}><span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${step >= i + 1 ? "bg-gold text-brand-deep" : "bg-gray-200"}`}>{i + 1}</span>{s}</li>)}</ol>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>
           {done ? (

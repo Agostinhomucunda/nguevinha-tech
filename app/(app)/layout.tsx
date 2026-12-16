@@ -8,7 +8,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <>
       <DemoBanner />
       <NavBar />
-      <main id="conteudo" className="mx-auto min-h-[70vh] max-w-7xl px-4 py-8"><AuthGuard>{children}</AuthGuard></main>
+      <main id="conteudo" className="mx-auto min-h-[70vh] max-w-7xl px-4 py-8 pb-24 motion-safe:animate-section-in lg:pb-8"><AuthGuard>{children}</AuthGuard></main>
       <Footer />
     </>
   );

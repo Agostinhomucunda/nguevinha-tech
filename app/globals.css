@@ -14,3 +14,16 @@ button:active, a:active { transform: translateY(1px); }
 .shine-card::after { content: ""; position: absolute; z-index: 20; top: -45%; bottom: -45%; left: -55%; width: 30%; pointer-events: none; transform: translateX(-120%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: card-shine 6.5s ease-in-out infinite; }
 @keyframes card-shine { 0%, 56% { transform: translateX(-120%) rotate(18deg); opacity: 0; } 62% { opacity: 1; } 76%, 100% { transform: translateX(460%) rotate(18deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+@keyframes section-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.motion-safe\:animate-section-in { animation: section-in .32s ease-out both; }
+.dark body { background-color: #111827; color: #e5e7eb; }
+.dark header, .dark nav[aria-label="Navegação móvel"], .dark [role="menu"] { background-color: rgba(17,24,39,.96); }
+.dark .bg-white, .dark .bg-white\/80, .dark .bg-white\/90, .dark .bg-white\/95 { background-color: #1f2937; }
+.dark .text-ink, .dark .text-brand-dark { color: #f3f4f6; }
+.dark .text-muted { color: #aeb8c7; }
+.dark .border-line { border-color: #374151; }
+.dark .bg-page { background-color: #111827; }
+.dark .hover\:bg-brand-soft:hover, .dark .bg-brand-soft { background-color: #34264e; }
+.dark input, .dark textarea, .dark select { background-color: #1f2937; color: #f3f4f6; }
+@media (prefers-reduced-motion: reduce) { .motion-safe\:animate-section-in { animation: none; } }

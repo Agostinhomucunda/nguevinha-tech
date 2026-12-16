@@ -120,7 +120,14 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
   return <div role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? "Progresso"} className="h-2 w-full overflow-hidden rounded-full bg-brand-soft"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></div>;
 }
 export function Spinner({ label = "A carregar…" }: { label?: string }) {
-  return <div className="flex items-center justify-center gap-2 p-10 text-sm text-muted" role="status"><Loader2 className="h-5 w-5 animate-spin text-brand" />{label}</div>;
+  return <div className="mx-auto w-full max-w-3xl space-y-3 p-4 sm:p-6" role="status" aria-label={label}>
+    <span className="sr-only">{label}</span>
+    <div aria-hidden="true" className="space-y-3">
+      <Skeleton className="h-7 w-2/5" />
+      <Skeleton className="h-24 w-full sm:h-32" />
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-24 sm:h-36" />)}</div>
+    </div>
+  </div>;
 }
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return <Card className="border-bad text-center"><AlertCircle className="mx-auto mb-2 h-8 w-8 text-bad" /><p className="font-medium">Algo correu mal</p><p className="mb-3 text-sm text-muted">{message}</p>{onRetry && <Button variant="outline" onClick={onRetry}>Tentar novamente</Button>}</Card>;

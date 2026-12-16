@@ -1,11 +1,12 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { UploadCloud, X } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { Button, Card, Checkbox, Input, Modal, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { ChallengeGate, Crumbs } from "@/features/challenges/ChallengeGate";
 import { useAuth } from "@/lib/auth";
+import { demoGet, demoSet } from "@/lib/demoDb";
 import { formatDate, isOpenForSubmission } from "@/lib/domain";
 import { MAX_FILE_MB, validateFile, validateSubmission, type Errors } from "@/lib/validation";
 import { getParticipation, submitWork } from "@/services/challenges";
@@ -16,8 +17,12 @@ function Submit({ c }: { c: Challenge }) {
   const { user } = useAuth();
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [f, setF] = useState({ title: "", description: "", repo: "", platform: "", declare: false });
+  const draftKey = `submission-draft:${user?.id ?? "anon"}:${c.id}`;
+  const [f, setF] = useState(() => demoGet(draftKey, { title: "", description: "", repo: "", platform: "", declare: false }));
+  const [previewUrls, setPreviewUrls] = useState<Record<string,string>>({});
+  useEffect(() => { demoSet(draftKey, f); }, [draftKey, f]);
   const [files, setFiles] = useState<File[]>([]);
+  useEffect(() => { const urls: Record<string,string> = {}; files.forEach((file) => { if (file.type.startsWith("image/")) urls[`${file.name}:${file.size}`] = URL.createObjectURL(file); }); setPreviewUrls(urls); return () => Object.values(urls).forEach(URL.revokeObjectURL); }, [files]);
   const [fileErr, setFileErr] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [confirm, setConfirm] = useState(false);
@@ -39,7 +44,7 @@ function Submit({ c }: { c: Challenge }) {
   async function send() {
     if (!user) return;
     setLoading(true); setApiErr("");
-    try { const s = await submitWork(user.id, c, { title: f.title, description: f.description, links: [f.repo, f.platform], files }); setReceipt(s); setConfirm(false); toast("Trabalho submetido!"); }
+    try { const s = await submitWork(user.id, c, { title: f.title, description: f.description, links: [f.repo, f.platform], files }); setReceipt(s); setConfirm(false); demoSet(draftKey, { title: "", description: "", repo: "", platform: "", declare: false }); toast("Trabalho submetido!"); }
     catch (e) { setApiErr(e instanceof Error ? e.message : "Falha no envio."); toast("Não foi possível submeter.", "error"); setConfirm(false); }
     finally { setLoading(false); }
   }
@@ -56,7 +61,7 @@ function Submit({ c }: { c: Challenge }) {
   return (
     <>
       <Crumbs items={[["Desafios", "/desafios"], [c.title, `/desafios/${c.id}`], ["Submeter"]]} />
-      <h1 className="mb-4 text-2xl font-bold text-brand-dark">Enviar trabalho</h1>
+      <h1 className="mb-4 text-2xl font-bold text-brand-dark">Enviar trabalho</h1><ol aria-label="Passos da submissão" className="sticky top-0 z-30 mb-4 flex items-center gap-2 rounded-xl border border-line bg-white/95 p-3 text-xs shadow-sm backdrop-blur sm:text-sm"><li aria-current="step" className="font-semibold text-brand">1. Preencher</li><li className="text-muted">→ 2. Rever</li><li className="text-muted">→ 3. Enviar</li><li className="ml-auto text-[10px] text-muted">Rascunho automático</li></ol>
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <Card className="space-y-4">
           <Input label="Título do projeto" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} error={errors.title} />
@@ -69,8 +74,9 @@ function Submit({ c }: { c: Challenge }) {
               <input ref={inputRef} type="file" multiple hidden onChange={(e) => addFiles(e.target.files)} aria-label="Escolher ficheiros" />
               <p className="mt-2 text-xs text-muted">PDF, PNG, JPG, WEBP, ZIP, MP4 · até {MAX_FILE_MB} MB cada</p>
             </div>
+            {files.length > 0 && <p className="mt-2 text-xs text-muted" role="status">Rascunho guardado automaticamente neste dispositivo.</p>}
             {(fileErr || errors.files) && <p role="alert" className="mt-1 text-xs text-bad">{fileErr || errors.files}</p>}
-            <ul className="mt-2 space-y-1">{files.map((x, i) => <li key={x.name + i} className="flex items-center justify-between rounded-lg border border-line px-3 py-1.5 text-sm"><span>{x.name} <span className="text-xs text-muted">({Math.ceil(x.size / 1024)} KB)</span></span><button aria-label={`Remover ${x.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button></li>)}</ul>
+            <ul className="mt-2 space-y-1">{files.map((x, i) => <li key={x.name + i} className="flex items-center justify-between rounded-lg border border-line px-3 py-1.5 text-sm"><span className="flex min-w-0 items-center gap-2">{previewUrls[`${x.name}:${x.size}`] && <img src={previewUrls[`${x.name}:${x.size}`]} alt={`Pré-visualização de ${x.name}`} className="h-10 w-10 rounded object-cover" />}<span className="truncate">{x.name} <span className="text-xs text-muted">({Math.ceil(x.size / 1024)} KB)</span></span></span><button aria-label={`Remover ${x.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button></li>)}</ul>
           </div>
           <Input label="Link do repositório (opcional)" placeholder="https://github.com/…" value={f.repo} onChange={(e) => setF({ ...f, repo: e.target.value })} error={errors.links} />
           <Input label="Link da plataforma ou demo (opcional)" placeholder="https://…" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })} />

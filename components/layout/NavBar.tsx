@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { Bell, ChevronDown, LogOut, Menu, MessageCircle, Settings, Shield, User, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, ChevronDown, Home, LogOut, Menu, MessageCircle, Moon, Settings, Shield, Sun, Trophy, User, Users, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { canAccessAdmin, useAuth } from "@/lib/auth";
@@ -18,6 +18,19 @@ export function NavBar() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem("nguevinha-theme");
+    const enabled = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setDark(enabled);
+    document.documentElement.classList.toggle("dark", enabled);
+  }, []);
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("nguevinha-theme", next ? "dark" : "light");
+  };
   const links = user ? appLinks : publicLinks;
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const active = (h: string) => normalizedPath === h || (h !== "/dashboard" && normalizedPath.startsWith(h));
@@ -35,6 +48,7 @@ export function NavBar() {
           </div>
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <button type="button" onClick={toggleTheme} aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} aria-pressed={dark} className="rounded-lg p-2 text-ink hover:bg-brand-soft"><span className="sr-only">{dark ? "Modo escuro ativo" : "Modo claro ativo"}</span>{dark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}</button>
           {user ? (
             <>
               <Link href="/notificacoes" aria-label="Notificações" className="rounded-lg p-2 hover:bg-brand-soft"><Bell className="h-5 w-5" /></Link>
@@ -66,6 +80,14 @@ export function NavBar() {
           <Button href="/desafios" variant="gold" className="mt-2 w-full">Explorar desafios</Button>
         </nav>
       )}
+      {user && <nav aria-label="Navegação móvel" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(30,20,50,.08)] backdrop-blur lg:hidden">
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-1">
+          {([["Início", "/dashboard", Home], ["Desafios", "/desafios", Trophy], ["Comunidades", "/comunidades", Users], ["Mensagens", "/mensagens", MessageCircle], ["Perfil", "/perfil", User]] as const).map(([label, href, I]) => {
+            const selected = active(href as string);
+            return <Link key={href} href={href} aria-current={selected ? "page" : undefined} className={`flex h-full flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium ${selected ? "text-brand" : "text-muted hover:text-brand"}`}><I className="h-5 w-5" aria-hidden="true" /><span>{label}</span></Link>;
+          })}
+        </div>
+      </nav>}
     </header>
   );
 }
