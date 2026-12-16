@@ -18,8 +18,10 @@ button:active, a:active { transform: translateY(1px); }
 .community-row, .community-panel { background: linear-gradient(135deg, #38206c 0%, #24194f 100%); }
 .community-row { box-shadow: 0 8px 18px rgba(36,16,71,.12), inset 0 1px 0 rgba(255,255,255,.1); }
 .referral-coin { animation: referral-float 2.8s ease-in-out infinite; }
+.referral-coin::before { content: ""; position: absolute; inset: -3px; border-radius: 1rem; pointer-events: none; box-shadow: 0 0 0 rgba(244,185,0,0); animation: referral-glow 2.2s ease-in-out infinite; }
 .referral-coin:hover { animation-play-state: paused; transform: scale(1.08); }
-.referral-coin-image { width: 2.8rem; height: 2.8rem; object-fit: contain; animation: referral-spin 3.4s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(244,185,0,.45)); }
+.referral-coin-ring { perspective: 300px; }
+.referral-coin-image { width: 2.7rem; height: 2.7rem; object-fit: contain; transform-style: preserve-3d; backface-visibility: visible; animation: referral-spin 2.8s linear infinite; filter: drop-shadow(0 4px 5px rgba(244,185,0,.65)); }
 .referral-hero { background: linear-gradient(120deg, #2b1454 0%, #4d2388 62%, #70439c 100%); }
 .referral-art { object-fit: contain; }
 .referral-wallet-art { width: 10rem; height: 7rem; }
@@ -42,6 +44,7 @@ button:active, a:active { transform: translateY(1px); }
 .referral-tier-gold { background: linear-gradient(135deg, #a66c18, #57320e); }
 @keyframes referral-spin { 0%, 12% { transform: rotateY(0deg) rotate(-8deg); } 48% { transform: rotateY(180deg) rotate(8deg); } 82%, 100% { transform: rotateY(360deg) rotate(-8deg); } }
 @keyframes referral-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes referral-glow { 0%, 100% { box-shadow: 0 0 0 rgba(244,185,0,0); } 50% { box-shadow: 0 0 22px 5px rgba(244,185,0,.42); } }
 .shine-card { position: relative; isolation: isolate; overflow: hidden; }
 .shine-card::after { content: ""; position: absolute; z-index: 20; top: -45%; bottom: -45%; left: -55%; width: 30%; pointer-events: none; transform: translateX(-120%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: card-shine 6.5s ease-in-out infinite; }
 @keyframes card-shine { 0%, 56% { transform: translateX(-120%) rotate(18deg); opacity: 0; } 62% { opacity: 1; } 76%, 100% { transform: translateX(460%) rotate(18deg); opacity: 0; } }
