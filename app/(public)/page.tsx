@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { ArrowRight, Compass, Medal, Send, Trophy, UserPlus, Users } from "lucide-react";
 import { ChallengeCard, CoverBand } from "@/components/ChallengeCard";
@@ -5,6 +6,7 @@ import { Mascot } from "@/components/Mascot";
 import { Badge, Button, Card, DemoTag } from "@/components/ui";
 import { categories, challenges, communities, people, sponsors, winners } from "@/lib/mock";
 import { timeLeftLabel } from "@/lib/domain";
+import { useAuth } from "@/lib/auth";
 
 const steps = [
   { icon: <UserPlus className="h-5 w-5" />, t: "Cria o teu perfil", d: "Diz-nos os teus interesses, competências e objetivos." },
@@ -14,6 +16,8 @@ const steps = [
 ];
 
 export default function Landing() {
+  const { user, ready } = useAuth();
+  const showPersonalSections = ready && !!user;
   const featured = challenges.find((c) => c.featured)!;
   const running = challenges.filter((c) => c.status === "aberto").slice(0, 3);
   return (
@@ -55,21 +59,21 @@ export default function Landing() {
         <div className="flex flex-wrap gap-3">{categories.map((c) => <Link key={c} href={`/desafios?categoria=${encodeURIComponent(c)}`} className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium shadow-card hover:border-brand hover:text-brand">{c}</Link>)}</div>
       </Section>
 
-      <Section title="Pessoas recomendadas" link={["/pessoas", "Descobrir pessoas"]}>
+      {showPersonalSections && <Section title="Pessoas recomendadas" link={["/pessoas", "Descobrir pessoas"]}>
         <div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {people.slice(0, 4).map((p) => (
             <Card key={p.id} className="min-w-0 p-2 sm:p-5"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white sm:h-12 sm:w-12 sm:text-lg">{p.name[0]}</div><h3 className="mt-2 truncate text-[10px] font-semibold sm:mt-3 sm:text-base">{p.name}</h3><p className="truncate text-[9px] text-muted sm:text-sm">{p.area} · {p.location}</p><Link href={`/perfil/${p.id}`} className="mt-2 inline-flex items-center gap-1 text-[9px] font-medium text-brand sm:mt-3 sm:text-sm">Ver perfil <ArrowRight className="h-4 w-4" /></Link></Card>
           ))}
         </div>
-      </Section>
+      </Section>}
 
-      <Section title="Comunidades" link={["/comunidades", "Explorar comunidades"]}>
+      {showPersonalSections && <Section title="Comunidades" link={["/comunidades", "Explorar comunidades"]}>
         <div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {communities.slice(0, 3).map((c) => (
             <Card key={c.id} className="min-w-0 p-2 sm:p-5"><div className="flex items-center gap-1 text-brand"><Users className="h-3 w-3 shrink-0 sm:h-5 sm:w-5" /><span className="truncate text-[9px] sm:text-sm">{c.members} membros</span></div><h3 className="mt-2 truncate text-[10px] font-semibold sm:text-base">{c.name}</h3><p className="mt-1 text-[9px] leading-3 text-muted sm:text-sm sm:leading-5">{c.description}</p><Link href={`/comunidades/${c.id}`} className="mt-2 inline-block text-[9px] font-medium text-brand sm:mt-3 sm:text-sm">Entrar</Link></Card>
           ))}
         </div>
-      </Section>
+      </Section>}
 
       <section className="mx-auto max-w-7xl px-4 py-8">
         <div className="grid items-center gap-6 rounded-card bg-brand-deep p-8 text-white md:grid-cols-[auto_1fr]">

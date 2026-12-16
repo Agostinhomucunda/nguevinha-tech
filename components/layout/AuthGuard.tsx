@@ -9,7 +9,7 @@ export function isPublicPath(p: string) {
   const path = p.length > 1 ? p.replace(/\/+$/, "") : p;
   if (path === "/comunidades/criar") return false;
   if (["/desafios", "/hall-da-fama", "/ranking", "/comunidades", "/noticias", "/patrocinadores", "/oportunidades", "/biblioteca", "/pessoas"].includes(path)) return true;
-  if (/^\/desafios\/[^/]+$/.test(path) || /^\/desafios\/[^/]+\/resultados$/.test(path) || /^\/comunidades\/[^/]+$/.test(path) || /^\/perfil\/[^/]+$/.test(path)) return true;
+  if (/^\/desafios\/[^/]+$/.test(path) || /^\/desafios\/[^/]+\/resultados$/.test(path) || /^\/perfil\/[^/]+$/.test(path)) return true;
   return false;
 }
 
