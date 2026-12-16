@@ -63,7 +63,7 @@ export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, act
           <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#f7df9a]/70 bg-[#8e6830]/60 px-2.5 py-1 text-xs font-bold text-[#ffe9a8]"><Crown className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> Membro Premium</span>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80"><Zap className="h-4 w-4 text-[#ffe28b]" aria-hidden="true" /> Nível 1 · {xp.toLocaleString("pt-PT")} XP</p>
         </div>
-        <div className="w-full sm:w-auto sm:pt-12">{actions ?? <Button href="/definicoes" variant="outline" size="sm" className="border-white/40 bg-white/10 text-white hover:bg-white/20">Editar perfil</Button>}</div>
+        <div className="ml-auto w-auto pt-12">{actions ?? <Button href="/definicoes" variant="outline" size="sm" className="border-white/40 bg-white/10 text-white hover:bg-white/20">Editar perfil</Button>}</div>
       </div>
     </section>
   );
