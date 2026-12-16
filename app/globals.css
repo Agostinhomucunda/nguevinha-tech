@@ -19,11 +19,27 @@ button:active, a:active { transform: translateY(1px); }
 .community-row { box-shadow: 0 8px 18px rgba(36,16,71,.12), inset 0 1px 0 rgba(255,255,255,.1); }
 .referral-coin { animation: referral-float 2.8s ease-in-out infinite; }
 .referral-coin:hover { animation-play-state: paused; transform: scale(1.08); }
-.referral-coin-image { width: 2.25rem; height: 2.25rem; object-fit: contain; animation: referral-spin 3.4s ease-in-out infinite; }
+.referral-coin-image { width: 2.8rem; height: 2.8rem; object-fit: contain; animation: referral-spin 3.4s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(244,185,0,.45)); }
 .referral-hero { background: linear-gradient(120deg, #2b1454 0%, #4d2388 62%, #70439c 100%); }
 .referral-art { object-fit: contain; }
 .referral-wallet-art { width: 10rem; height: 7rem; }
 .referral-watermark { pointer-events: none; }
+.referral-premium-hero { background: radial-gradient(circle at 78% 35%, rgba(244,185,0,.17), transparent 22%), linear-gradient(120deg, #241047 0%, #4b2085 58%, #6b3a91 100%); }
+.referral-orbit { position: absolute; border: 1px solid rgba(255,231,153,.3); border-radius: 999px; transform: rotate(-18deg); pointer-events: none; }
+.referral-orbit-one { right: -2rem; top: 1.5rem; height: 15rem; width: 25rem; }
+.referral-orbit-two { right: 1rem; top: 3.2rem; height: 10rem; width: 19rem; border-color: rgba(255,231,153,.15); }
+.referral-wallet-stage { position: relative; min-height: 11rem; }
+.referral-wallet-large { position: absolute; right: 15%; top: 0; z-index: 2; width: 13rem; height: 10rem; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(18,7,42,.35)); }
+.referral-hero-coin { position: absolute; right: 4%; top: 3.5rem; z-index: 3; width: 5rem; height: 5rem; object-fit: contain; animation: referral-spin 3.8s ease-in-out infinite; filter: drop-shadow(0 8px 8px rgba(244,185,0,.45)); }
+.referral-spark { position: absolute; z-index: 4; color: #ffe697; animation: referral-float 2s ease-in-out infinite; }
+.referral-spark-a { right: 22%; top: 1rem; font-size: 1.8rem; }
+.referral-spark-b { right: 5%; top: 8rem; font-size: 1rem; animation-delay: .5s; }
+.referral-invite-card { background: linear-gradient(135deg, #fff 0%, #f5efff 100%); }
+.referral-invite-art { filter: drop-shadow(0 8px 8px rgba(112,36,214,.15)); }
+.referral-tier { min-height: 170px; border-radius: 1rem; padding: 1rem; box-shadow: 0 8px 18px rgba(36,16,71,.1); }
+.referral-tier-violet { background: linear-gradient(135deg, #4b2085, #28144e); }
+.referral-tier-blue { background: linear-gradient(135deg, #315ca4, #192b60); }
+.referral-tier-gold { background: linear-gradient(135deg, #a66c18, #57320e); }
 @keyframes referral-spin { 0%, 12% { transform: rotateY(0deg) rotate(-8deg); } 48% { transform: rotateY(180deg) rotate(8deg); } 82%, 100% { transform: rotateY(360deg) rotate(-8deg); } }
 @keyframes referral-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .shine-card { position: relative; isolation: isolate; overflow: hidden; }
