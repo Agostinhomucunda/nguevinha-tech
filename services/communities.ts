@@ -8,7 +8,8 @@ export async function listCommunities(): Promise<Community[]> {
   if (!supabase) { await wait(); return [...demoGet<Community[]>("custom-communities", []), ...mock]; }
   const { data, error } = await supabase.from("communities").select("id, slug, name, description, privacy, tags, rules, community_members(count)");
   if (error) throw new Error(error.message);
-  return (data ?? []).map((r: any) => ({ id: r.slug, name: r.name, description: r.description ?? "", members: r.community_members?.[0]?.count ?? 0, privacy: r.privacy, tags: r.tags ?? [], rules: r.rules ?? [], events: [] }));
+  const rows = (data ?? []).map((r: any) => ({ id: r.slug, name: r.name, description: r.description ?? "", members: r.community_members?.[0]?.count ?? 0, privacy: r.privacy, tags: r.tags ?? [], rules: r.rules ?? [], events: [] }));
+  return rows.length ? rows : [...demoGet<Community[]>("custom-communities", []), ...mock];
 }
 export async function getCommunity(id: string) { return (await listCommunities()).find((c) => c.id === id) ?? null; }
 

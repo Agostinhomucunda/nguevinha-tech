@@ -68,24 +68,57 @@ export const people: Person[] = [
   { id: "bruno-dias", name: "Bruno Dias", area: "Empreendedorismo", skills: ["Finanças", "Pitch"], interests: ["Empreendedorismo"], location: "Luanda", level: "Nível 3", xp: 1500, bio: "Estudante de gestão, a criar o primeiro negócio.", badges: [], openToCollab: true },
 ];
 
-export const communities: Community[] = [
-  { id: "programadores-angola", name: "Programadores de Angola", description: "Partilha de código, dúvidas e oportunidades para quem programa.", members: 1240, privacy: "publica", tags: ["Tecnologia"], rules: ["Respeito acima de tudo", "Sem spam nem publicidade", "Partilha fontes quando ajudares"], events: [{ title: "Encontro online: boas práticas em React", date: "2027-01-10" }] },
-  { id: "design-identidade", name: "Design & Identidade Visual", description: "Críticas construtivas, referências e feedback de portfólio.", members: 860, privacy: "publica", tags: ["Design"], rules: ["Feedback sempre construtivo", "Credita o trabalho de outros"], events: [{ title: "Workshop de branding", date: "2027-01-18" }] },
-  { id: "jovens-empreendedores", name: "Jovens Empreendedores", description: "Ideias, parcerias e aprendizagem para quem quer começar um negócio.", members: 540, privacy: "convite", tags: ["Empreendedorismo"], rules: ["Entrada por convite", "Sem esquemas financeiros"], events: [] },
-  { id: "criadores-video", name: "Criadores de Vídeo", description: "Técnicas de filmagem, edição e narrativa curta.", members: 410, privacy: "publica", tags: ["Conteúdo"], rules: ["Partilha apenas conteúdo teu ou com permissão"], events: [{ title: "Desafio relâmpago: 15 segundos", date: "2027-01-25" }] },
-  { id: "beatmakers", name: "Beatmakers Luanda", description: "Produtores de música a trocar samples, dicas e colaborações.", members: 190, privacy: "privada", tags: ["Música"], rules: ["Indica sempre a origem dos samples"], events: [] },
+const officialCommunitySeeds: [string, string, string, string, Community["privacy"]?][] = [
+  ["programadores-angola", "Programadores de Angola", "Partilha de código, dúvidas e oportunidades para quem programa.", "Tecnologia"],
+  ["dev-mobile-web", "Dev Mobile & Web", "Constrói produtos digitais, partilha ferramentas e aprende em conjunto.", "Tecnologia"],
+  ["dados-automacao", "Dados e Automação", "Projetos de dados, dashboards e soluções para problemas reais.", "Tecnologia"],
+  ["makers-hardware", "Makers e Hardware", "Eletrónica, prototipagem e ideias para criar com as mãos.", "Tecnologia"],
+  ["design-identidade", "Design & Identidade Visual", "Críticas construtivas, referências e feedback de portfólio.", "Design"],
+  ["ux-ui-angola", "UX/UI Angola", "Pesquisa, produto e interfaces pensadas para pessoas.", "Design"],
+  ["ilustracao-motion", "Ilustração & Motion", "Desenho, animação e experiências visuais em movimento.", "Design"],
+  ["fotografia-criativa", "Fotografia Criativa", "Luz, composição e narrativas visuais feitas em Angola.", "Design"],
+  ["criadores-video", "Criadores de Vídeo", "Técnicas de filmagem, edição e narrativa curta.", "Conteúdo"],
+  ["escrita-storytelling", "Escrita & Storytelling", "Textos, guiões e histórias que merecem ser contadas.", "Conteúdo"],
+  ["podcast-angola", "Podcast Angola", "Ideias para áudio, entrevistas e conversas com impacto.", "Conteúdo"],
+  ["comunicacao-digital", "Comunicação Digital", "Estratégia de conteúdo, redes sociais e comunicação clara.", "Conteúdo"],
+  ["jovens-empreendedores", "Jovens Empreendedores", "Ideias, parcerias e aprendizagem para quem quer começar um negócio.", "Empreendedorismo", "convite"],
+  ["negocios-locais", "Negócios Locais", "Soluções simples para servir melhor os bairros e municípios.", "Empreendedorismo"],
+  ["financas-criadores", "Finanças para Criadores", "Organização financeira e sustentabilidade para projetos criativos.", "Empreendedorismo"],
+  ["mulheres-que-criam", "Mulheres que Criam", "Rede de apoio, mentoria e colaboração entre mulheres empreendedoras.", "Empreendedorismo"],
+  ["beatmakers", "Beatmakers Luanda", "Produtores de música a trocar samples, dicas e colaborações.", "Música", "privada"],
+  ["vozes-de-angola", "Vozes de Angola", "Cantores, compositores e intérpretes a partilhar trabalho.", "Música"],
+  ["producao-musical", "Produção Musical", "Mistura, gravação e produção para todos os níveis.", "Música"],
+  ["musica-ao-vivo", "Música ao Vivo", "Bandas, eventos e oportunidades para tocar em conjunto.", "Música"],
+  ["educacao-digital", "Educação Digital", "Ferramentas, recursos e boas práticas para aprender online.", "Educação"],
+  ["estudantes-em-rede", "Estudantes em Rede", "Estudo colaborativo, orientação e oportunidades para estudantes.", "Educação"],
+  ["ciencia-para-todos", "Ciência para Todos", "Curiosidade, experiências e divulgação científica em linguagem simples.", "Educação"],
+  ["professores-criadores", "Professores Criadores", "Materiais, métodos e ideias para ensinar de forma criativa.", "Educação"],
 ];
 
-export const posts: Post[] = [
-  { id: "p1", communityId: "programadores-angola", author: "Ana Mendes", text: "Alguém já testou o Supabase Realtime para chat de grupo? Procuro dicas de estrutura de tabelas.", time: "há 2 h", likes: 14, comments: [{ author: "Carlos Júnior", text: "Uma tabela de mensagens com conversation_id e RLS por membro resolve bem." }] },
-  { id: "p2", communityId: "programadores-angola", author: "Paulo Gomes", text: "Partilho uma lista de recursos gratuitos para aprender TypeScript.", time: "ontem", likes: 32, comments: [] },
-  { id: "p3", communityId: "design-identidade", author: "Rita Costa", text: "Pedido de feedback: logótipo para uma associação de bairro. O que melhorariam?", time: "há 5 h", likes: 9, comments: [] },
-];
+const communityRules = ["Respeito acima de tudo", "Sem spam nem publicidade", "Partilha fontes quando ajudares"];
+export const communities: Community[] = officialCommunitySeeds.map(([id, name, description, tag, privacy = "publica"], index) => ({
+  id, name, description, members: 180 + (index * 137) % 1100, privacy, tags: [tag], rules: communityRules, events: [{ title: `Encontro da comunidade ${tag}`, date: `2027-0${(index % 3) + 1}-${String((index % 20) + 5).padStart(2, "0")}` }],
+}));
+
+const postByCategory: Record<string, string[]> = {
+  Tecnologia: ["Que ferramenta usas para organizar o teu próximo projeto? Partilha uma dica com o grupo.", "Abri uma pequena sessão de estudo esta semana. Quem quiser participar pode deixar uma pergunta nos comentários."],
+  Design: ["Publiquei uma nova exploração visual e gostava de receber feedback construtivo da comunidade.", "Que referências têm usado para melhorar a apresentação dos vossos portfólios?"],
+  Conteúdo: ["Estou a preparar uma história curta sobre um projeto local. Que pergunta não pode faltar?", "Partilho este exercício de narrativa para quem quiser experimentar durante a semana."],
+  Empreendedorismo: ["Que problema do vosso bairro gostariam de transformar numa oportunidade sustentável?", "Procuro uma pessoa de design para validar a apresentação de uma ideia de negócio."],
+  Música: ["Partilho um rascunho de 30 segundos para receber opiniões sobre ritmo e arranjo.", "Que recursos gratuitos recomendam para melhorar a gravação em casa?"],
+  Educação: ["Encontrei uma forma simples de explicar este tema e deixo o modelo para quem quiser adaptar.", "Que atividade ajudou mais os vossos alunos ou colegas a aprender este conteúdo?"],
+};
+export const posts: Post[] = communities.map((community, index) => ({
+  id: `post-${community.id}`, communityId: community.id, author: ["Ana Mendes", "Carlos Júnior", "Rita Costa", "Maria Sebastião", "Luísa Pedro"][index % 5],
+  text: postByCategory[community.tags[0]][index % 2], time: index % 3 === 0 ? "há 2 h" : index % 3 === 1 ? "ontem" : "há 3 dias", likes: 8 + (index * 3) % 42,
+  comments: index % 4 === 0 ? [{ author: "Carlos Júnior", text: "Boa partilha. Vou acompanhar e deixar feedback." }] : [],
+}));
 
 export const conversations: Conversation[] = [
   { id: "c1", title: "Ana Mendes", group: false, members: ["Ana Mendes"], messages: [{ id: "m1", from: "Ana Mendes", text: "Olá! Vi o teu perfil, queres formar equipa para o desafio da app?", time: "09:12" }, { id: "m2", from: "eu", text: "Boa! Claro, tenho experiência com React.", time: "09:20" }] },
   { id: "c2", title: "Equipa Bairro Digital", group: true, members: ["Carlos Júnior", "Ana Mendes"], messages: [{ id: "m3", from: "Carlos Júnior", text: "Dividimos as tarefas hoje à noite?", time: "ontem" }] },
   { id: "c3", title: "Maria Sebastião", group: false, members: ["Maria Sebastião"], messages: [{ id: "m4", from: "Maria Sebastião", text: "Obrigada pelas dicas de edição!", time: "seg" }] },
+  ...communities.map((community, index) => ({ id: `group-${community.id}`, title: community.name, group: true, members: ["Ana Mendes", "Carlos Júnior", "Rita Costa"], messages: [{ id: `group-message-${community.id}`, from: ["Ana Mendes", "Carlos Júnior", "Rita Costa"][index % 3], text: `Bem-vindos ao grupo ${community.name}. Partilhem dúvidas, ideias e oportunidades da comunidade.`, time: "hoje" }] })),
 ];
 
 export const notifications: Notification[] = [

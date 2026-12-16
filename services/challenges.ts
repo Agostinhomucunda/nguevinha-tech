@@ -29,7 +29,8 @@ export async function listChallenges(): Promise<Challenge[]> {
   if (!supabase) { await wait(); return withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).filter((c) => c.status !== "rascunho"); }
   const { data, error } = await supabase.from("challenges").select(SELECT).neq("status", "rascunho").order("deadline");
   if (error) throw new Error(error.message);
-  return (data ?? []).map(fromRow);
+  const rows = (data ?? []).map(fromRow);
+  return rows.length ? rows : withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).filter((c) => c.status !== "rascunho");
 }
 
 export async function listAllChallengesAdmin(): Promise<Challenge[]> {
@@ -43,15 +44,21 @@ export async function getChallenge(id: string): Promise<Challenge | null> {
   if (!supabase) { const all = await listAllChallengesAdmin(); return all.find((c) => c.id === id) ?? null; }
   const { data, error } = await supabase.from("challenges").select(SELECT).eq("slug", id).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ? fromRow(data) : null;
+  if (data) return fromRow(data);
+  return withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).find((c) => c.id === id) ?? null;
 }
 
 /* ---------- participações ---------- */
 export async function listParticipations(userId: string): Promise<Participation[]> {
-  if (!supabase) { await wait(150); return demoGet<Participation[]>("participations", []); }
+  const demoParticipations: Participation[] = [
+    { challengeId: "identidade-visual", mode: "individual", createdAt: "2026-12-04T10:00:00.000Z", checklist: { briefing: true, pesquisa: true } },
+    { challengeId: "app-bairro", mode: "equipa", teamName: "Bairro Digital", members: ["Carlos Júnior", "Ana Mendes"], createdAt: "2026-12-01T10:00:00.000Z", checklist: { problema: true } },
+  ];
+  if (!supabase) { await wait(150); return demoGet<Participation[]>("participations", demoParticipations); }
   const { data, error } = await supabase.from("challenge_participants").select("mode, created_at, challenges(slug), teams(name)").eq("user_id", userId);
   if (error) throw new Error(error.message);
-  return (data ?? []).map((r: any) => ({ challengeId: r.challenges?.slug, mode: r.mode, teamName: r.teams?.name, createdAt: r.created_at, checklist: {} }));
+  const rows = (data ?? []).map((r: any) => ({ challengeId: r.challenges?.slug, mode: r.mode, teamName: r.teams?.name, createdAt: r.created_at, checklist: {} }));
+  return rows.length ? rows : demoGet<Participation[]>("participations", demoParticipations);
 }
 
 export async function getParticipation(userId: string, challengeId: string) {
