@@ -31,6 +31,7 @@ export interface Challenge {
   criteria: Criterion[];
   faq: Faq[];
   featured?: boolean;
+  demo?: boolean;
   cover: CoverStyle;
   maxTeam?: number;
   dbId?: string; // uuid na base de dados (modo Supabase)

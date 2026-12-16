@@ -14,7 +14,7 @@ export function CoverBand({ style, label, className, compact = false }: { style:
   return <div className={cx("relative flex items-end justify-between overflow-hidden rounded-t-card p-3", bg, className)}><div className="absolute -right-4 -top-8 h-28 w-28 rounded-full border-[12px] border-white/15" /><div className="absolute right-8 top-4 h-12 w-12 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm" /><div className="relative z-10 min-w-0">{label && <span className={`block max-w-full truncate rounded-full bg-white/90 font-medium text-brand-dark ${compact ? "px-1.5 py-0 text-[9px] sm:px-2 sm:py-0.5 sm:text-xs" : "px-2 py-0.5 text-xs"}`}>{label}</span>}</div><Trophy className="relative z-10 h-9 w-9 text-white/80" aria-hidden /></div>;
 }
 
-export function ChallengeCard({ c, compactMobile = false, demo = true }: { c: Challenge; compactMobile?: boolean; demo?: boolean }) {
+export function ChallengeCard({ c, compactMobile = false, demo = c.demo ?? true }: { c: Challenge; compactMobile?: boolean; demo?: boolean }) {
   const open = isOpenForSubmission(c);
   const [expanded, setExpanded] = useState(false);
   const { user } = useAuth();

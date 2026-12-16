@@ -9,7 +9,6 @@ import { categories } from "@/lib/mock";
 import { statusLabels, timeLeftLabel } from "@/lib/domain";
 import { useAsync } from "@/lib/useAsync";
 import { listChallenges } from "@/services/challenges";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 
 const tabs = [{ id: "todos", label: "Todos" }, { id: "aberto", label: "A decorrer" }, { id: "em_avaliacao", label: "Em avaliação" }, { id: "resultados_publicados", label: "Com resultados" }];
@@ -24,7 +23,7 @@ function Explorer() {
   const [mode, setMode] = useState("Todos");
   const [sort, setSort] = useState("Prazo mais próximo");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(6);
 
   const list = useMemo(() => {
     let r = data ?? [];
@@ -36,7 +35,7 @@ function Explorer() {
     r = [...r].sort((a, b) => sort === "Mais participantes" ? b.participants - a.participants : sort === "Maior prémio" ? parseInt(b.prizes.first.replace(/\D/g, "")) - parseInt(a.prizes.first.replace(/\D/g, "")) : new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
     return r;
   }, [data, q, tab, cats, level, mode, sort]);
-  useEffect(() => { setVisibleCount(12); }, [q, tab, cats, level, mode, sort, view]);
+  useEffect(() => { setVisibleCount(6); }, [q, tab, cats, level, mode, sort, view]);
   const reset = () => { setQ(""); setTab("todos"); setCats([]); setLevel("Todos"); setMode("Todos"); };
 
   return (
@@ -71,7 +70,7 @@ function Explorer() {
           {error && <ErrorState message={error} onRetry={reload} />}
           {!loading && !error && list.length === 0 && <EmptyState title="Sem resultados" text="Nenhum desafio corresponde aos filtros escolhidos." action={<Button variant="outline" onClick={reset}>Limpar filtros</Button>} />}
           {!loading && !error && list.length > 0 && (view === "grid"
-            ? <><div className="grid grid-cols-3 items-stretch gap-2 md:hidden">{list.slice(0, visibleCount).map((c) => <ChallengeCard key={c.id} c={c} compactMobile demo={!isSupabaseConfigured} />)}</div><div className="hidden grid-cols-2 items-stretch gap-4 md:grid xl:grid-cols-3">{list.map((c) => <ChallengeCard key={c.id} c={c} demo={!isSupabaseConfigured} />)}</div>{list.length > 12 && <div className="mt-4 flex justify-center md:hidden"><Button variant="outline" onClick={() => setVisibleCount((n) => n >= list.length ? 12 : Math.min(n + 12, list.length))}>{visibleCount >= list.length ? "Ver menos" : `Ver mais (${list.length - visibleCount})`}</Button></div>}</>
+            ? <><div className="grid grid-cols-3 items-stretch gap-2 md:hidden">{list.slice(0, visibleCount).map((c) => <ChallengeCard key={c.id} c={c} compactMobile />)}</div><div className="hidden grid-cols-2 items-stretch gap-4 md:grid xl:grid-cols-3">{list.map((c) => <ChallengeCard key={c.id} c={c}  />)}</div>{list.length > 6 && <div className="mt-4 flex justify-center md:hidden"><Button variant="outline" onClick={() => setVisibleCount((n) => n >= list.length ? 6 : Math.min(n + 6, list.length))}>{visibleCount >= list.length ? "Ver menos" : `Ver mais (${list.length - visibleCount})`}</Button></div>}</>
             : <div className="space-y-3">{list.map((c) => <Link key={c.id} href={`/desafios/${c.id}`}><Card className="flex flex-wrap items-center justify-between gap-2 hover:border-brand"><div><h3 className="font-semibold text-brand-dark">{c.title}</h3><p className="text-xs text-muted">{c.category} · {c.level} · {c.participants} participantes</p></div><div className="text-right text-xs"><Badge tone={c.status === "aberto" ? "ok" : "gray"}>{statusLabels[c.status]}</Badge><p className="mt-1 text-muted">{c.status === "aberto" ? timeLeftLabel(c.deadline) : ""}</p></div></Card></Link>)}</div>)}
         </div>
       </div>

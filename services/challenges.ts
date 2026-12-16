@@ -25,7 +25,7 @@ function fromRow(r: any): Challenge {
     prizes: { first: r.prize_first ?? "—", second: r.prize_second ?? "—", third: r.prize_third ?? "—" },
     prizeStatus: r.prize_status, rules: sorted(r.challenge_rules), deliverables: sorted(r.challenge_deliverables),
     criteria: r.challenge_criteria ?? [], faq: (r.challenge_faqs ?? []).map((f: any) => ({ q: f.question, a: f.answer })),
-    featured: r.featured, cover: r.cover_style ?? "plain", maxTeam: r.max_team ?? undefined,
+    featured: r.featured, demo: false, cover: r.cover_style ?? "plain", maxTeam: r.max_team ?? undefined,
   };
 }
 
@@ -33,7 +33,10 @@ export async function listChallenges(): Promise<Challenge[]> {
   if (!supabase) { await wait(); return withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).filter((c) => c.status !== "rascunho"); }
   const { data, error } = await supabase.from("challenges").select(SELECT).neq("status", "rascunho").order("deadline");
   if (error) throw new Error(error.message);
-  return (data ?? []).map(fromRow);
+  const live = (data ?? []).map(fromRow);
+  const liveIds = new Set(live.map((challenge) => challenge.id));
+  const examples = mock.filter((challenge) => !liveIds.has(challenge.id)).map((challenge) => ({ ...challenge, demo: true }));
+  return withOverrides([...examples, ...live]).filter((challenge) => challenge.status !== "rascunho");
 }
 
 export async function listAllChallengesAdmin(): Promise<Challenge[]> {
@@ -48,7 +51,8 @@ export async function getChallenge(id: string): Promise<Challenge | null> {
   const { data, error } = await supabase.from("challenges").select(SELECT).eq("slug", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (data) return fromRow(data);
-  return null;
+  const example = mock.find((challenge) => challenge.id === id);
+  return example ? { ...example, demo: true } : null;
 }
 
 /* ---------- participações ---------- */

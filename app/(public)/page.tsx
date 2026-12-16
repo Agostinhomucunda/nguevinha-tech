@@ -48,7 +48,7 @@ export default function Landing() {
       </section>
 
       <Section title="Desafios em curso" link={["/desafios", "Ver todos"]}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{running.map((c) => <ChallengeCard key={c.id} c={c} />)}</div>
+        <div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{running.map((c) => <ChallengeCard key={c.id} c={c} compactMobile />)}</div>
       </Section>
 
       <Section title="Categorias">
@@ -56,17 +56,17 @@ export default function Landing() {
       </Section>
 
       <Section title="Pessoas recomendadas" link={["/pessoas", "Descobrir pessoas"]}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {people.slice(0, 4).map((p) => (
-            <Card key={p.id}><div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-lg font-bold text-white">{p.name[0]}</div><h3 className="mt-3 font-semibold">{p.name}</h3><p className="text-sm text-muted">{p.area} · {p.location}</p><Link href={`/perfil/${p.id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand">Ver perfil <ArrowRight className="h-4 w-4" /></Link></Card>
+            <Card key={p.id} className="min-w-0 p-2 sm:p-5"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white sm:h-12 sm:w-12 sm:text-lg">{p.name[0]}</div><h3 className="mt-2 truncate text-[10px] font-semibold sm:mt-3 sm:text-base">{p.name}</h3><p className="truncate text-[9px] text-muted sm:text-sm">{p.area} · {p.location}</p><Link href={`/perfil/${p.id}`} className="mt-2 inline-flex items-center gap-1 text-[9px] font-medium text-brand sm:mt-3 sm:text-sm">Ver perfil <ArrowRight className="h-4 w-4" /></Link></Card>
           ))}
         </div>
       </Section>
 
       <Section title="Comunidades" link={["/comunidades", "Explorar comunidades"]}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {communities.slice(0, 3).map((c) => (
-            <Card key={c.id}><div className="flex items-center gap-2 text-brand"><Users className="h-5 w-5" /><span className="text-sm">{c.members} membros</span></div><h3 className="mt-2 font-semibold">{c.name}</h3><p className="mt-1 text-sm text-muted">{c.description}</p><Link href={`/comunidades/${c.id}`} className="mt-3 inline-block text-sm font-medium text-brand">Entrar</Link></Card>
+            <Card key={c.id} className="min-w-0 p-2 sm:p-5"><div className="flex items-center gap-1 text-brand"><Users className="h-3 w-3 shrink-0 sm:h-5 sm:w-5" /><span className="truncate text-[9px] sm:text-sm">{c.members} membros</span></div><h3 className="mt-2 truncate text-[10px] font-semibold sm:text-base">{c.name}</h3><p className="mt-1 text-[9px] leading-3 text-muted sm:text-sm sm:leading-5">{c.description}</p><Link href={`/comunidades/${c.id}`} className="mt-2 inline-block text-[9px] font-medium text-brand sm:mt-3 sm:text-sm">Entrar</Link></Card>
           ))}
         </div>
       </Section>

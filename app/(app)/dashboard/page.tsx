@@ -10,7 +10,6 @@ import { useAsync } from "@/lib/useAsync";
 import { listChallenges, listParticipations } from "@/services/challenges";
 import { listCommunities } from "@/services/communities";
 import { listPeople } from "@/services/content";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -21,7 +20,7 @@ export default function Dashboard() {
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? "Sem dados"} onRetry={reload} />;
   const { ch, com, ppl, parts } = data;
-  const featured = ch.find((c) => c.featured) ?? ch[0];
+  const featured = ch.find((c) => c.demo && c.featured) ?? ch.find((c) => c.featured) ?? ch[0];
   const soon = ch.filter((c) => c.status === "aberto" && c.id !== featured?.id).slice(0, 3);
   const first = (user?.name ?? "").split(" ")[0];
 
@@ -41,14 +40,14 @@ export default function Dashboard() {
             </div>
           </Card>
         )}
-        <section><div className="mb-3 flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><Link href="/desafios" className="text-sm font-semibold text-brand hover:underline">Ver todos</Link></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} demo={!isSupabaseConfigured} />)}</div></section>
+        <section><div className="mb-3 flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><Link href="/desafios" className="text-sm font-semibold text-brand hover:underline">Ver todos</Link></div><div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} compactMobile demo={c.demo ?? true} />)}</div></section>
         <section><h2 className="mb-3 text-lg font-bold text-brand-dark">Atividade nas tuas comunidades</h2><Card className="divide-y divide-line p-0">{com.slice(0, 3).map((c) => <Link key={c.id} href={`/comunidades/${c.id}`} className="flex items-center justify-between p-4 hover:bg-brand-soft"><div><p className="font-medium">{c.name}</p><p className="text-xs text-muted">{c.members} membros</p></div><span className="text-xs text-brand">Abrir</span></Link>)}</Card></section>
       </div>
-      <aside className="space-y-4">
-        <Card><h2 className="font-semibold text-brand-dark">O teu progresso</h2><p className="mt-1 text-sm">Nível 2 · 1 240 XP</p><div className="my-2"><ProgressBar value={62} label="Progresso de nível" /></div><p className="text-xs text-muted">Faltam 760 XP para o nível 3.</p><Button href="/participacoes" variant="outline" size="sm" className="mt-3">Ver conquistas</Button></Card>
-        <Card><h2 className="mb-2 font-semibold text-brand-dark">Comunidades recomendadas</h2>{com.slice(1, 3).map((c) => <Link key={c.id} href={`/comunidades/${c.id}`} className="block rounded-lg p-2 text-sm hover:bg-brand-soft">{c.name}</Link>)}</Card>
-        <Card><h2 className="mb-2 font-semibold text-brand-dark">Pessoas com interesses em comum</h2>{ppl.slice(0, 3).map((p) => <Link key={p.id} href={`/perfil/${p.id}`} className="flex items-center gap-2 rounded-lg p-2 text-sm hover:bg-brand-soft"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">{p.name[0]}</span><span>{p.name}<span className="block text-xs text-muted">{p.area}</span></span></Link>)}</Card>
-        <Card className="flex items-center gap-3 bg-brand-soft"><Mascot pose="ideia" className="h-24 w-auto" /><div><p className="text-sm font-semibold">Próximos eventos</p><Link href="/comunidades" className="text-xs text-brand hover:underline">Ver agenda das comunidades</Link></div></Card>
+      <aside className="grid grid-cols-3 items-stretch gap-2 lg:block lg:space-y-4">
+        <Card className="min-w-0 p-2 lg:p-5"><h2 className="text-[10px] font-semibold leading-tight text-brand-dark sm:text-base">O teu progresso</h2><p className="mt-1 text-sm">Nível 2 · 1 240 XP</p><div className="my-2"><ProgressBar value={62} label="Progresso de nível" /></div><p className="text-xs text-muted">Faltam 760 XP para o nível 3.</p><Button href="/participacoes" variant="outline" size="sm" className="mt-3">Ver conquistas</Button></Card>
+        <Card className="min-w-0 p-2 lg:p-5"><h2 className="mb-2 text-[10px] font-semibold leading-tight text-brand-dark sm:text-base">Comunidades recomendadas</h2>{com.slice(1, 3).map((c) => <Link key={c.id} href={`/comunidades/${c.id}`} className="block rounded-lg p-2 text-sm hover:bg-brand-soft">{c.name}</Link>)}</Card>
+        <Card className="min-w-0 p-2 lg:p-5"><h2 className="mb-2 text-[10px] font-semibold leading-tight text-brand-dark sm:text-base">Pessoas com interesses em comum</h2>{ppl.slice(0, 3).map((p) => <Link key={p.id} href={`/perfil/${p.id}`} className="flex items-center gap-2 rounded-lg p-2 text-sm hover:bg-brand-soft"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">{p.name[0]}</span><span>{p.name}<span className="block text-xs text-muted">{p.area}</span></span></Link>)}</Card>
+        <Card className="flex min-w-0 flex-col items-center gap-1 bg-brand-soft p-2 text-center lg:flex-row lg:gap-3 lg:p-5 lg:text-left"><Mascot pose="ideia" className="h-10 w-auto lg:h-24" /><div><p className="text-sm font-semibold">Próximos eventos</p><Link href="/comunidades" className="text-xs text-brand hover:underline">Ver agenda das comunidades</Link></div></Card>
       </aside>
     </div>
   );
