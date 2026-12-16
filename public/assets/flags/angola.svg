@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" role="img" aria-labelledby="title">
+  <title>Bandeira de Angola</title>
+  <rect width="96" height="32" fill="#ce1126"/>
+  <rect y="32" width="96" height="32" fill="#000"/>
+  <g fill="#f9d616" transform="translate(48 32)">
+    <path d="M0-21 3.4-8.3 16-11.7 7.2-2.7 16 6.1 3.4 2.8 0 15.5-3.4 2.8-16 6.1-7.2-2.7-16-11.7-3.4-8.3Z"/>
+    <circle r="7.5" fill="#ce1126"/>
+    <path d="M-4-3.5c2.1-2 5.7-2 7.8 0l-1.3 1.4c-1.4-1.3-3.8-1.3-5.2 0Z"/>
+    <path d="M-7 2.5h14v2H-7z"/>
+  </g>
+</svg>

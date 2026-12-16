@@ -15,6 +15,8 @@ button:active, a:active { transform: translateY(1px); }
 .membership-card-profile { background: linear-gradient(105deg, #2b1454 0%, #4d2388 65%, #6b4a80 100%); }
 .membership-grid { background-image: linear-gradient(rgba(255,255,255,.11) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.11) 1px, transparent 1px); background-position: right top; background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent 25%, #000 75%); }
 .membership-card::before { content: ""; position: absolute; right: 1rem; top: 1rem; width: 7rem; height: 7rem; border: 1px solid rgba(255,231,153,.28); border-radius: 999px; box-shadow: 0 0 0 18px rgba(255,231,153,.04), 0 0 0 36px rgba(255,231,153,.03); pointer-events: none; }
+.community-row, .community-panel { background: linear-gradient(135deg, #38206c 0%, #24194f 100%); }
+.community-row { box-shadow: 0 8px 18px rgba(36,16,71,.12), inset 0 1px 0 rgba(255,255,255,.1); }
 .shine-card { position: relative; isolation: isolate; overflow: hidden; }
 .shine-card::after { content: ""; position: absolute; z-index: 20; top: -45%; bottom: -45%; left: -55%; width: 30%; pointer-events: none; transform: translateX(-120%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: card-shine 6.5s ease-in-out infinite; }
 @keyframes card-shine { 0%, 56% { transform: translateX(-120%) rotate(18deg); opacity: 0; } 62% { opacity: 1; } 76%, 100% { transform: translateX(460%) rotate(18deg); opacity: 0; } }
