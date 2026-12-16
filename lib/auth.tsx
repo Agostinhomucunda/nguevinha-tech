@@ -3,14 +3,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Role, SessionUser } from "@/types";
 import { supabase } from "@/lib/supabase/client";
 import { demoGet, demoSet } from "@/lib/demoDb";
+import { safeInternalPath } from "@/lib/navigation";
 
 interface AuthCtx {
   user: SessionUser | null;
   ready: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string, next?: string) => Promise<boolean>;
   signOut: () => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
+  resetPassword: (email: string, next?: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   demoAs: (role: Role) => void;
 }
 
@@ -44,15 +46,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    if (supabase) { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) throw new Error("E-mail ou palavra-passe incorretos."); return; }
+    if (supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data.user) throw new Error("E-mail ou palavra-passe incorretos.");
+      const id = data.user.id;
+      const emailValue = data.user.email ?? email;
+      setUser({ id, email: emailValue, name: data.user.user_metadata?.full_name ?? emailValue.split("@")[0], role: "membro" });
+      setReady(true);
+      void supabase.from("profiles").select("full_name, role").eq("id", id).maybeSingle().then(({ data: profile }) => {
+        if (profile) setUser((current) => current?.id === id ? { id, email: emailValue, name: profile.full_name ?? current.name, role: (profile.role as Role) ?? "membro" } : current);
+      });
+      return;
+    }
     const u: SessionUser = { id: "demo-user", name: email.split("@")[0].replace(/[._]/g, " "), email, role: demoRole(email) };
     demoSet(KEY, u); setUser(u);
   }, []);
 
-  const signUp = useCallback(async (name: string, email: string, password: string) => {
-    if (supabase) { const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } }); if (error) throw new Error(error.message); return; }
+  const signUp = useCallback(async (name: string, email: string, password: string, next = "/onboarding") => {
+    if (supabase) {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const emailRedirectTo = `${window.location.origin}${basePath}/entrar?next=${encodeURIComponent(next)}`;
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo } });
+      if (error) throw new Error(error.message);
+      if (!data.session || !data.user) return false;
+      setUser({ id: data.user.id, email: data.user.email ?? email, name: data.user.user_metadata?.full_name ?? name, role: "membro" });
+      setReady(true);
+      return true;
+    }
     const u: SessionUser = { id: "demo-user", name, email, role: "membro" };
     demoSet(KEY, u); setUser(u);
+    return true;
   }, []);
 
   const signOut = useCallback(async () => {
@@ -60,8 +83,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     demoSet(KEY, null); setUser(null);
   }, []);
 
-  const resetPassword = useCallback(async (email: string) => {
-    if (supabase) { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/entrar` }); if (error) throw new Error(error.message); }
+  const resetPassword = useCallback(async (email: string, next?: string) => {
+    if (!supabase) throw new Error("A recuperação por e-mail não está disponível no modo demonstração.");
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    const destination = safeInternalPath(next, "/dashboard");
+    const redirectTo = `${window.location.origin}${basePath}/recuperar-senha?modo=definir&next=${encodeURIComponent(destination)}`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw new Error(error.message);
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    if (!supabase) throw new Error("A alteração de palavra-passe não está disponível no modo demonstração.");
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(error.message);
   }, []);
 
   const demoAs = useCallback((role: Role) => {
@@ -70,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     demoSet(KEY, u); setUser(u);
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signUp, signOut, resetPassword, demoAs }), [user, ready, signIn, signUp, signOut, resetPassword, demoAs]);
+  const value = useMemo(() => ({ user, ready, signIn, signUp, signOut, resetPassword, updatePassword, demoAs }), [user, ready, signIn, signUp, signOut, resetPassword, updatePassword, demoAs]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

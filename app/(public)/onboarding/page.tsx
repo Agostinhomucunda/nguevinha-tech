@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mascot } from "@/components/Mascot";
-import { Button, Card, Chip, ProgressBar, Select, Textarea } from "@/components/ui";
+import { Button, Card, Chip, ProgressBar, Select, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { demoSet } from "@/lib/demoDb";
 import { interestOptions, skillOptions } from "@/lib/mock";
@@ -15,10 +15,11 @@ const goals = ["Ganhar prémios", "Construir portfólio", "Aprender", "Conhecer 
 export default function Page() {
   const router = useRouter();
   const toast = useToast();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const [step, setStep] = useState(0);
   const [d, setD] = useState({ interests: [] as string[], hobbies: "", area: "Tecnologia", skills: [] as string[], level: "Iniciante", goals: [] as string[] });
   const [error, setError] = useState("");
+  useEffect(() => { if (ready && !user) router.replace(`/entrar?next=${encodeURIComponent("/onboarding")}`); }, [ready, user, router]);
   const toggle = (k: "interests" | "skills" | "goals", v: string) => setD((p) => ({ ...p, [k]: p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v] }));
 
   function next() {
@@ -27,11 +28,13 @@ export default function Page() {
     if (step === 4 && d.goals.length === 0) { setError("Escolhe pelo menos um objetivo."); return; }
     setError("");
     if (step < steps.length - 1) { setStep(step + 1); return; }
-    void saveOnboarding(user?.id ?? "demo-user", d).then(() => {
+    if (!user) { setError("Inicia sessão para guardar o teu perfil."); return; }
+    void saveOnboarding(user.id, d).then(() => {
       toast("Perfil configurado! Bem-vindo à NguevinhaTech.");
       router.push("/dashboard");
     }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Não foi possível guardar o perfil."));
   }
+  if (!ready || !user) return <Spinner label="A verificar sessão…" />;
   return (
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-10 md:grid-cols-[1fr_240px]">
       <Card>

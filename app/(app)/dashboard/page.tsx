@@ -10,6 +10,7 @@ import { useAsync } from "@/lib/useAsync";
 import { listChallenges, listParticipations } from "@/services/challenges";
 import { listCommunities } from "@/services/communities";
 import { listPeople } from "@/services/content";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -40,7 +41,7 @@ export default function Dashboard() {
             </div>
           </Card>
         )}
-        <section><div className="mb-3 flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><Link href="/desafios" className="text-sm font-semibold text-brand hover:underline">Ver todos</Link></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} />)}</div></section>
+        <section><div className="mb-3 flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><Link href="/desafios" className="text-sm font-semibold text-brand hover:underline">Ver todos</Link></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} demo={!isSupabaseConfigured} />)}</div></section>
         <section><h2 className="mb-3 text-lg font-bold text-brand-dark">Atividade nas tuas comunidades</h2><Card className="divide-y divide-line p-0">{com.slice(0, 3).map((c) => <Link key={c.id} href={`/comunidades/${c.id}`} className="flex items-center justify-between p-4 hover:bg-brand-soft"><div><p className="font-medium">{c.name}</p><p className="text-xs text-muted">{c.members} membros</p></div><span className="text-xs text-brand">Abrir</span></Link>)}</Card></section>
       </div>
       <aside className="space-y-4">

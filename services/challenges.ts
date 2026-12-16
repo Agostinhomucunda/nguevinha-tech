@@ -10,6 +10,10 @@ function withOverrides(list: Challenge[]): Challenge[] {
 }
 
 const SELECT = "id, slug, title, summary, description, level, mode, status, deadline, max_team, prize_first, prize_second, prize_third, prize_status, featured, cover_style, challenge_categories(name), sponsors(name), challenge_rules(position,text), challenge_criteria(name,weight), challenge_deliverables(position,text), challenge_faqs(question,answer), challenge_participants(count)";
+const DEMO_PARTICIPATIONS: Participation[] = [
+  { challengeId: "identidade-visual", mode: "individual", createdAt: "2026-12-04T10:00:00.000Z", checklist: { briefing: true, pesquisa: true } },
+  { challengeId: "app-bairro", mode: "equipa", teamName: "Bairro Digital", members: ["Carlos Júnior", "Ana Mendes"], createdAt: "2026-12-01T10:00:00.000Z", checklist: { problema: true } },
+];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function fromRow(r: any): Challenge {
@@ -29,8 +33,7 @@ export async function listChallenges(): Promise<Challenge[]> {
   if (!supabase) { await wait(); return withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).filter((c) => c.status !== "rascunho"); }
   const { data, error } = await supabase.from("challenges").select(SELECT).neq("status", "rascunho").order("deadline");
   if (error) throw new Error(error.message);
-  const rows = (data ?? []).map(fromRow);
-  return rows.length ? rows : withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).filter((c) => c.status !== "rascunho");
+  return (data ?? []).map(fromRow);
 }
 
 export async function listAllChallengesAdmin(): Promise<Challenge[]> {
@@ -45,31 +48,29 @@ export async function getChallenge(id: string): Promise<Challenge | null> {
   const { data, error } = await supabase.from("challenges").select(SELECT).eq("slug", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (data) return fromRow(data);
-  return withOverrides([...demoGet<Challenge[]>("custom-challenges", []), ...mock]).find((c) => c.id === id) ?? null;
+  return null;
 }
 
 /* ---------- participações ---------- */
 export async function listParticipations(userId: string): Promise<Participation[]> {
-  const demoParticipations: Participation[] = [
-    { challengeId: "identidade-visual", mode: "individual", createdAt: "2026-12-04T10:00:00.000Z", checklist: { briefing: true, pesquisa: true } },
-    { challengeId: "app-bairro", mode: "equipa", teamName: "Bairro Digital", members: ["Carlos Júnior", "Ana Mendes"], createdAt: "2026-12-01T10:00:00.000Z", checklist: { problema: true } },
-  ];
-  if (!supabase) { await wait(150); return demoGet<Participation[]>("participations", demoParticipations); }
+  if (!supabase) { await wait(150); return demoGet<Participation[]>("participations", DEMO_PARTICIPATIONS); }
   const { data, error } = await supabase.from("challenge_participants").select("mode, created_at, challenges(slug), teams(name)").eq("user_id", userId);
   if (error) throw new Error(error.message);
-  const rows = (data ?? []).map((r: any) => ({ challengeId: r.challenges?.slug, mode: r.mode, teamName: r.teams?.name, createdAt: r.created_at, checklist: {} }));
-  return rows.length ? rows : demoGet<Participation[]>("participations", demoParticipations);
+  return (data ?? []).map((r: any) => ({ challengeId: r.challenges?.slug, mode: r.mode, teamName: r.teams?.name, createdAt: r.created_at, checklist: {} }));
 }
 
 export async function getParticipation(userId: string, challengeId: string) {
-  return (await listParticipations(userId)).find((p) => p.challengeId === challengeId) ?? null;
+  const participation = (await listParticipations(userId)).find((p) => p.challengeId === challengeId) ?? null;
+  if (!participation || !supabase) return participation;
+  const saved = demoGet<Record<string, Record<string, boolean>>>(`checklists:${userId}`, {});
+  return { ...participation, checklist: saved[challengeId] ?? {} };
 }
 
 export async function participate(userId: string, challenge: Challenge, input: { mode: "individual" | "equipa"; teamName?: string; members?: string[] }): Promise<Participation> {
-  if (challenge.status !== "aberto") throw new Error("Este desafio não está aberto a participações.");
+  if (challenge.status !== "aberto" || new Date(challenge.deadline).getTime() <= Date.now()) throw new Error("Este desafio já não está aberto a participações.");
   if (!supabase || !challenge.dbId) {
     await wait();
-    const list = demoGet<Participation[]>("participations", []);
+    const list = demoGet<Participation[]>("participations", DEMO_PARTICIPATIONS);
     if (list.some((p) => p.challengeId === challenge.id)) throw new Error("Já estás inscrito neste desafio.");
     const p: Participation = { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, members: input.members, createdAt: new Date().toISOString(), checklist: {} };
     demoSet("participations", [...list, p]);
@@ -80,19 +81,29 @@ export async function participate(userId: string, challenge: Challenge, input: {
     const { data: t, error: te } = await supabase.from("teams").insert({ challenge_id: challenge.dbId, name: input.teamName, owner_id: userId }).select("id").single();
     if (te) throw new Error(te.message);
     teamId = t.id;
-    await supabase.from("team_members").insert({ team_id: teamId, user_id: userId, role: "lider" });
+    const { error: memberError } = await supabase.from("team_members").insert({ team_id: teamId, user_id: userId, role: "lider" });
+    if (memberError) {
+      await supabase.from("teams").delete().eq("id", teamId);
+      throw new Error(memberError.message);
+    }
   }
   const { error } = await supabase.from("challenge_participants").insert({ challenge_id: challenge.dbId, user_id: userId, mode: input.mode, team_id: teamId });
   if (error) throw new Error(error.code === "23505" ? "Já estás inscrito neste desafio." : error.message);
   return { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, createdAt: new Date().toISOString(), checklist: {} };
 }
 
-export async function toggleChecklist(challengeId: string, item: string) {
-  // Checklist é um apoio local ao participante (não é dado oficial) — mantida em localStorage também em produção.
-  const list = demoGet<Participation[]>("participations", []);
-  const next = list.map((p) => (p.challengeId === challengeId ? { ...p, checklist: { ...p.checklist, [item]: !p.checklist[item] } } : p));
-  demoSet("participations", next);
-  return next.find((p) => p.challengeId === challengeId) ?? null;
+export async function toggleChecklist(userId: string, challengeId: string, item: string) {
+  const participation = await getParticipation(userId, challengeId);
+  if (!participation) return null;
+  const checklist = { ...participation.checklist, [item]: !participation.checklist[item] };
+  if (supabase) {
+    const saved = demoGet<Record<string, Record<string, boolean>>>(`checklists:${userId}`, {});
+    demoSet(`checklists:${userId}`, { ...saved, [challengeId]: checklist });
+  } else {
+    const list = demoGet<Participation[]>("participations", DEMO_PARTICIPATIONS);
+    demoSet("participations", list.map((p) => p.challengeId === challengeId ? { ...p, checklist } : p));
+  }
+  return { ...participation, checklist };
 }
 
 /* ---------- submissões ---------- */
@@ -107,6 +118,8 @@ export async function listSubmissions(userId: string, challengeId?: string): Pro
 
 export async function submitWork(userId: string, challenge: Challenge, input: { title: string; description: string; links: string[]; files: File[] }): Promise<Submission> {
   if (!isOpenForSubmission(challenge)) throw new Error("O prazo terminou: já não é possível submeter ou alterar.");
+  const participation = await getParticipation(userId, challenge.id);
+  if (!participation) throw new Error("Tens de estar inscrito neste desafio antes de submeter um trabalho.");
   const links = input.links.map((l) => l.trim()).filter(Boolean);
   if (!supabase || !challenge.dbId) {
     await wait(600);
@@ -120,11 +133,20 @@ export async function submitWork(userId: string, challenge: Challenge, input: { 
   const version = (count ?? 0) + 1;
   const { data, error } = await supabase.from("submissions").insert({ challenge_id: challenge.dbId, user_id: userId, title: input.title, description: input.description, links, version, status: "enviada" }).select("id, submitted_at").single();
   if (error) throw new Error(error.message);
-  for (const f of input.files) {
-    const path = `${userId}/${data.id}/${Date.now()}-${f.name}`;
-    const up = await supabase.storage.from("submissions").upload(path, f, { contentType: f.type });
-    if (up.error) throw new Error(`Falha no upload de ${f.name}: ${up.error.message}`);
-    await supabase.from("submission_files").insert({ submission_id: data.id, path, name: f.name, size: f.size, mime: f.type });
+  const uploadedPaths: string[] = [];
+  try {
+    for (const f of input.files) {
+      const path = `${userId}/${data.id}/${Date.now()}-${f.name}`;
+      const up = await supabase.storage.from("submissions").upload(path, f, { contentType: f.type });
+      if (up.error) throw new Error(`Falha no upload de ${f.name}: ${up.error.message}`);
+      uploadedPaths.push(path);
+      const { error: fileError } = await supabase.from("submission_files").insert({ submission_id: data.id, path, name: f.name, size: f.size, mime: f.type });
+      if (fileError) throw new Error(`Falha ao registar ${f.name}: ${fileError.message}`);
+    }
+  } catch (error) {
+    if (uploadedPaths.length) await supabase.storage.from("submissions").remove(uploadedPaths);
+    await supabase.from("submissions").delete().eq("id", data.id).eq("user_id", userId);
+    throw error;
   }
   return { id: data.id, challengeId: challenge.id, title: input.title, description: input.description, links, files: input.files.map((f) => ({ name: f.name, size: f.size })), version, status: "enviada", submittedAt: data.submitted_at };
 }

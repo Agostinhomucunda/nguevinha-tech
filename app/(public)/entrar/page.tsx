@@ -1,19 +1,21 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthCard } from "@/components/AuthCard";
 import { Button, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { validateLogin, type Errors } from "@/lib/validation";
+import { safeInternalPath } from "@/lib/navigation";
 import type { Role } from "@/types";
 
 function LoginForm() {
-  const { signIn, demoAs } = useAuth();
+  const { signIn, demoAs, user, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") ?? "/dashboard";
+  const next = safeInternalPath(params.get("next"), "/dashboard");
+  useEffect(() => { if (ready && user) router.replace(next); }, [ready, user, next, router]);
   const [f, setF] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ function LoginForm() {
     const v = validateLogin(f); setErrors(v); setMsg("");
     if (Object.keys(v).length) return;
     setLoading(true);
-    try { await signIn(f.email, f.password); router.push(next); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível entrar."); } finally { setLoading(false); }
+    try { await signIn(f.email, f.password); router.replace(next); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível entrar."); } finally { setLoading(false); }
   }
   const quick = (r: Role, to = "/dashboard") => { demoAs(r); router.push(to); };
 
@@ -35,7 +37,7 @@ function LoginForm() {
         <Input label="Palavra-passe" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={errors.password} />
         {msg && <p role="alert" className="rounded-lg bg-[#FBE3E5] p-2 text-sm text-bad">{msg}</p>}
         <Button type="submit" loading={loading} className="w-full" variant="gold">Entrar</Button>
-        <div className="flex justify-between text-sm"><Link href="/recuperar-senha" className="text-brand hover:underline">Esqueci a palavra-passe</Link><Link href="/criar-conta" className="text-brand hover:underline">Criar conta</Link></div>
+        <div className="flex justify-between text-sm"><Link href={`/recuperar-senha?next=${encodeURIComponent(next)}`} className="text-brand hover:underline">Esqueci a palavra-passe</Link><Link href={`/criar-conta?next=${encodeURIComponent(next)}`} className="text-brand hover:underline">Criar conta</Link></div>
       </form>
       {!isSupabaseConfigured && (
         <div className="mt-6 rounded-xl bg-brand-soft p-4">

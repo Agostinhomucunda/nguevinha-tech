@@ -12,7 +12,8 @@ const prizeTxt: Record<PrizeStatus, string> = { por_confirmar: "Por confirmar", 
 function Results({ c }: { c: Challenge }) {
   const [sel, setSel] = useState<string | null>(null);
   if (c.status !== "resultados_publicados" && c.status !== "concluido") return <EmptyState pose="pensando" title="Resultados ainda não publicados" text="Os resultados só ficam visíveis depois de validados e publicados pela organização." action={<Button href={`/desafios/${c.id}`} variant="outline">Voltar ao desafio</Button>} />;
-  const podium = winners.filter((w) => w.edition === "2026" && w.place > 0).slice(0, 3);
+  const podium = winners.filter((w) => w.challenge === c.title && w.edition === "2026" && w.place > 0).sort((a, b) => a.place - b.place).slice(0, 3);
+  if (!podium.length) return <EmptyState pose="pensando" title="Sem resultados para este desafio" text="Ainda não existem vencedores publicados para este desafio." action={<Button href={`/desafios/${c.id}`} variant="outline">Voltar ao desafio</Button>} />;
   const keys = ["first", "second", "third"] as const;
   return (
     <>

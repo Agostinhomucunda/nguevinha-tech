@@ -16,13 +16,14 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
+    if (!user) { toast("Inicia sessão para criar uma comunidade.", "error"); router.replace(`/entrar?next=${encodeURIComponent("/comunidades/criar")}`); return; }
     const er: Record<string, string> = {};
     if (f.name.trim().length < 3) er.name = "Nome com pelo menos 3 caracteres.";
     if (f.description.trim().length < 10) er.description = "Descreve a comunidade (mín. 10 caracteres).";
     if (!tags.length) er.tags = "Escolhe pelo menos uma categoria.";
     setE(er); if (Object.keys(er).length) return;
     setLoading(true);
-    try { const c = await createCommunity(user?.id ?? "", { ...f, tags, rules: f.rules.split("\n").map((r) => r.trim()).filter(Boolean) }); toast("Comunidade criada!"); router.push(`/comunidades/${c.id}`); } catch (x) { toast(x instanceof Error ? x.message : "Erro ao criar.", "error"); } finally { setLoading(false); }
+    try { const c = await createCommunity(user.id, { ...f, tags, rules: f.rules.split("\n").map((r) => r.trim()).filter(Boolean) }); toast("Comunidade criada!"); router.push(`/comunidades/${c.id}`); } catch (x) { toast(x instanceof Error ? x.message : "Erro ao criar.", "error"); } finally { setLoading(false); }
   }
   return (<><PageHeader title="Criar comunidade" /><Card className="max-w-2xl"><form onSubmit={submit} className="space-y-4" noValidate>
     <Input label="Nome" value={f.name} onChange={(x) => setF({ ...f, name: x.target.value })} error={e.name} />

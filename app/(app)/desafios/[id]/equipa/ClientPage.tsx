@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, Card, Input, Select } from "@/components/ui";
+import { Button, Card, Input, Select, Spinner } from "@/components/ui";
 import { EmptyState } from "@/components/EmptyState";
 import { useToast } from "@/components/Toast";
 import { ChallengeGate, Crumbs } from "@/features/challenges/ChallengeGate";
 import { demoGet, demoSet } from "@/lib/demoDb";
 import { useAuth } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { people } from "@/lib/mock";
+import { getParticipation } from "@/services/challenges";
 import type { Challenge, Participation } from "@/types";
 
 interface Member { name: string; role: string }
@@ -16,16 +18,34 @@ function Team({ c }: { c: Challenge }) {
   const [part, setPart] = useState<Participation | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [q, setQ] = useState("");
+  const [remoteLoading, setRemoteLoading] = useState(isSupabaseConfigured);
+  const [remoteError, setRemoteError] = useState("");
   const key = `team:${c.id}`;
   useEffect(() => {
-    const p = demoGet<Participation[]>("participations", []).find((x) => x.challengeId === c.id) ?? null; setPart(p);
-    if (p) setMembers(demoGet<Member[]>(key, [{ name: user?.name ?? "Eu", role: "Líder" }, ...(p.members ?? []).map((m) => ({ name: m, role: "Membro" }))]));
-  }, [c.id, key, user?.name]);
+    let active = true;
+    if (!user) { setRemoteLoading(false); return; }
+    setRemoteError(""); setRemoteLoading(true);
+    void getParticipation(user.id, c.id).then((p) => {
+      if (!active) return;
+      setPart(p);
+      if (!isSupabaseConfigured && p) setMembers(demoGet<Member[]>(key, [{ name: user.name, role: "Líder" }, ...(p.members ?? []).map((m) => ({ name: m, role: "Membro" }))]));
+      if (isSupabaseConfigured && p?.mode === "equipa") setMembers([{ name: user.name, role: "Líder" }]);
+    }).catch((err) => { if (active) setRemoteError(err instanceof Error ? err.message : "Não foi possível carregar a equipa."); }).finally(() => { if (active) setRemoteLoading(false); });
+    return () => { active = false; };
+  }, [c.id, key, user?.id, user?.name]);
   const save = (m: Member[]) => { setMembers(m); demoSet(key, m); };
+  if (remoteLoading) return <Spinner label="A carregar a participação…" />;
+  if (isSupabaseConfigured && remoteError) return <Card className="text-sm text-bad"><p role="alert">{remoteError}</p></Card>;
   if (!part || part.mode !== "equipa") return <EmptyState title="Sem equipa neste desafio" text="Participa em equipa para gerir membros e funções." action={<Button href={`/desafios/${c.id}/participar`}>Participar</Button>} />;
   const max = c.maxTeam ?? 4;
   const add = (name: string) => { if (members.length >= max) return toast(`Máximo de ${max} membros.`, "error"); save([...members, { name, role: "Membro" }]); setQ(""); toast(`${name} convidado(a).`); };
   const found = people.filter((p) => q && p.name.toLowerCase().includes(q.toLowerCase()) && !members.some((m) => m.name === p.name));
+  if (isSupabaseConfigured) {
+    if (remoteLoading) return <Spinner label="A carregar a participação…" />;
+    if (remoteError) return <Card className="text-sm text-bad"><p role="alert">{remoteError}</p></Card>;
+    if (!part || part.mode !== "equipa") return <EmptyState title="Sem equipa neste desafio" text="Ainda não existe uma participação de equipa associada à tua conta." action={<Button href={`/desafios/${c.id}/participar`}>Participar</Button>} />;
+    return <><Crumbs items={[["Desafios", "/desafios"], [c.title, `/desafios/${c.id}`], ["Equipa"]]} /><Card><h1 className="text-xl font-bold text-brand-dark">Equipa “{part.teamName ?? "sem nome"}”</h1><p className="mt-2 text-sm text-muted">A participação de equipa está guardada na tua conta. A gestão de convites e funções ainda não está ligada ao backend; não apresentamos nem gravamos membros de demonstração nesta conta.</p><Button href={`/desafios/${c.id}`} variant="outline" className="mt-4">Voltar ao desafio</Button></Card></>;
+  }
   return (
     <>
       <Crumbs items={[["Desafios", "/desafios"], [c.title, `/desafios/${c.id}`], ["Equipa"]]} />

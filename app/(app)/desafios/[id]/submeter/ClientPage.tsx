@@ -2,28 +2,29 @@
 import { useRef, useState } from "react";
 import { UploadCloud, X } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
-import { Button, Card, Checkbox, Input, Modal, ProgressBar, Textarea } from "@/components/ui";
+import { Button, Card, Checkbox, Input, Modal, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { ChallengeGate, Crumbs } from "@/features/challenges/ChallengeGate";
 import { useAuth } from "@/lib/auth";
 import { formatDate, isOpenForSubmission } from "@/lib/domain";
 import { MAX_FILE_MB, validateFile, validateSubmission, type Errors } from "@/lib/validation";
-import { submitWork } from "@/services/challenges";
+import { getParticipation, submitWork } from "@/services/challenges";
+import { useAsync } from "@/lib/useAsync";
 import type { Challenge, Submission } from "@/types";
 
 function Submit({ c }: { c: Challenge }) {
   const { user } = useAuth();
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [f, setF] = useState({ title: "", description: "", repo: "", platform: "", declare: false, authorize: false });
+  const [f, setF] = useState({ title: "", description: "", repo: "", platform: "", declare: false });
   const [files, setFiles] = useState<File[]>([]);
   const [fileErr, setFileErr] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [confirm, setConfirm] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
   const [receipt, setReceipt] = useState<Submission | null>(null);
   const [apiErr, setApiErr] = useState("");
+  const { data: participation, loading: checkingParticipation } = useAsync(() => user ? getParticipation(user.id, c.id) : Promise.resolve(null), [user?.id, c.id]);
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
@@ -37,14 +38,15 @@ function Submit({ c }: { c: Challenge }) {
   }
   async function send() {
     if (!user) return;
-    setLoading(true); setApiErr(""); setProgress(10);
-    const t = setInterval(() => setProgress((p) => Math.min(90, p + 15)), 250);
-    try { const s = await submitWork(user.id, c, { title: f.title, description: f.description, links: [f.repo, f.platform], files }); setProgress(100); setReceipt(s); setConfirm(false); toast("Trabalho submetido!"); }
+    setLoading(true); setApiErr("");
+    try { const s = await submitWork(user.id, c, { title: f.title, description: f.description, links: [f.repo, f.platform], files }); setReceipt(s); setConfirm(false); toast("Trabalho submetido!"); }
     catch (e) { setApiErr(e instanceof Error ? e.message : "Falha no envio."); toast("Não foi possível submeter.", "error"); setConfirm(false); }
-    finally { clearInterval(t); setLoading(false); }
+    finally { setLoading(false); }
   }
 
   if (!isOpenForSubmission(c)) return <Card className="text-center"><h1 className="font-bold text-brand-dark">Submissões fechadas</h1><p className="mt-1 text-sm text-muted">O prazo terminou ou o desafio não está aberto.</p><Button href={`/desafios/${c.id}`} className="mt-3" variant="outline">Voltar</Button></Card>;
+  if (checkingParticipation) return <Spinner label="A verificar inscrição…" />;
+  if (!participation) return <Card className="mx-auto max-w-lg text-center"><h1 className="font-bold text-brand-dark">Inscrição necessária</h1><p className="mt-2 text-sm text-muted">Para enviar um trabalho, primeiro tens de estar inscrito neste desafio.</p><Button href={`/desafios/${c.id}/participar`} className="mt-4" variant="gold">Inscrever-me</Button></Card>;
   if (receipt) return (
     <Card className="mx-auto max-w-lg text-center"><Mascot pose="celebrando" className="mx-auto h-40 w-auto" /><h1 className="mt-3 text-2xl font-bold text-brand-dark">Trabalho submetido!</h1>
       <dl className="mt-3 space-y-1 text-sm"><div>Comprovativo: <strong>{receipt.id.toUpperCase()}</strong></div><div>Versão: <strong>{receipt.version}</strong></div><div>Data: {new Date(receipt.submittedAt).toLocaleString("pt-AO")}</div></dl>
@@ -73,7 +75,7 @@ function Submit({ c }: { c: Challenge }) {
           <Input label="Link do repositório (opcional)" placeholder="https://github.com/…" value={f.repo} onChange={(e) => setF({ ...f, repo: e.target.value })} error={errors.links} />
           <Input label="Link da plataforma ou demo (opcional)" placeholder="https://…" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })} />
           <Checkbox checked={f.declare} onChange={(e) => setF({ ...f, declare: e.target.checked })} error={errors.declare} label="Declaro que o trabalho é original e que respeito as regras do desafio." />
-          <Checkbox checked={f.authorize} onChange={(e) => setF({ ...f, authorize: e.target.checked })} label="Autorizo a publicação do trabalho na biblioteca se for premiado (opcional)." />
+          <p className="rounded-lg bg-brand-soft p-3 text-xs text-muted">A autorização para publicação na biblioteca ainda não é registada no sistema. Se o trabalho for premiado, a organização pedirá consentimento antes de o publicar.</p>
           {apiErr && <p role="alert" className="rounded-lg bg-[#FBE3E5] p-2 text-sm text-bad">{apiErr}</p>}
           <div className="flex justify-end"><Button variant="gold" onClick={review}>Rever e enviar</Button></div>
         </Card>
@@ -81,7 +83,7 @@ function Submit({ c }: { c: Challenge }) {
       </div>
       <Modal open={confirm} onClose={() => !loading && setConfirm(false)} title="Confirmar envio">
         <p className="text-sm">Vais enviar “{f.title}” com {files.length} ficheiro(s). Podes enviar novas versões até ao prazo.</p>
-        {loading && <div className="my-3"><ProgressBar value={progress} label="Progresso do envio" /></div>}
+        {loading && <p role="status" className="my-3 text-sm text-muted">A enviar e a registar os ficheiros. Mantém esta janela aberta.</p>}
         <div className="mt-4 flex justify-end gap-2"><Button variant="outline" disabled={loading} onClick={() => setConfirm(false)}>Cancelar</Button><Button variant="gold" loading={loading} onClick={send}>Enviar agora</Button></div>
       </Modal>
     </>

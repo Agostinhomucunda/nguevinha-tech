@@ -15,7 +15,7 @@ function Workspace({ c }: { c: Challenge }) {
   const { user } = useAuth();
   const [part, setPart] = useState<Participation | null | undefined>(undefined);
   const [notes, setNotes] = useState("");
-  const nk = `notes:${c.id}`;
+  const nk = `notes:${user?.id ?? "demo"}:${c.id}`;
   useEffect(() => { if (user) getParticipation(user.id, c.id).then(setPart).catch(() => setPart(null)); setNotes(demoGet<string>(nk, "")); }, [user, c.id, nk]);
   if (part === undefined) return null;
   if (!part) return <EmptyState title="Ainda não estás inscrito" text="Participa no desafio para abrir a tua área de trabalho." action={<Button href={`/desafios/${c.id}/participar`} variant="gold">Participar</Button>} />;
@@ -28,7 +28,7 @@ function Workspace({ c }: { c: Challenge }) {
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-4">
           <Card><h2 className="mb-3 font-semibold">Checklist de entrega</h2>
-            <ul className="space-y-2">{c.deliverables.map((d) => { const ok = !!part.checklist[d]; return <li key={d}><button onClick={async () => setPart(await toggleChecklist(c.id, d))} aria-pressed={ok} className="flex w-full items-start gap-2 rounded-lg p-2 text-left text-sm hover:bg-brand-soft">{ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 text-ok" /> : <Circle className="mt-0.5 h-5 w-5 text-muted" />}<span className={ok ? "line-through opacity-60" : ""}>{d}</span></button></li>; })}</ul>
+            <ul className="space-y-2">{c.deliverables.map((d) => { const ok = !!part.checklist[d]; return <li key={d}><button onClick={async () => { if (user) setPart(await toggleChecklist(user.id, c.id, d)); }} aria-pressed={ok} className="flex w-full items-start gap-2 rounded-lg p-2 text-left text-sm hover:bg-brand-soft">{ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 text-ok" /> : <Circle className="mt-0.5 h-5 w-5 text-muted" />}<span className={ok ? "line-through opacity-60" : ""}>{d}</span></button></li>; })}</ul>
             <div className="mt-3"><ProgressBar value={pct} label="Progresso da entrega" /><p className="mt-1 text-xs text-muted">{done} de {c.deliverables.length} concluídos</p></div></Card>
           <Card><Textarea label="Rascunho / notas da solução (guardado neste dispositivo)" value={notes} onChange={(e) => { setNotes(e.target.value); demoSet(nk, e.target.value); }} rows={8} /></Card>
         </div>

@@ -25,8 +25,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const path = usePathname();
   const router = useRouter();
   const allowed = canAccessAdmin(user?.role);
-  const here = items.find((i) => i.href === path);
-  const roleOk = !here || (user && here.roles.includes(user.role));
+  const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  const here = [...items].sort((a, b) => b.href.length - a.href.length).find((i) => normalizedPath === i.href || normalizedPath.startsWith(`${i.href}/`));
+  const roleOk = !!here && !!user && here.roles.includes(user.role);
   useEffect(() => { if (ready && !user) router.replace(`/entrar?next=${encodeURIComponent(path)}`); }, [ready, user, path, router]);
 
   if (!ready || !user) return <Spinner label="A verificar sessão…" />;

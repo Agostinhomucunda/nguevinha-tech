@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui";
 /** Rotas que um visitante (sem sessão) pode ver. O resto exige login. As permissões reais vivem na RLS do Supabase. */
 export function isPublicPath(p: string) {
   const path = p.length > 1 ? p.replace(/\/+$/, "") : p;
+  if (path === "/comunidades/criar") return false;
   if (["/desafios", "/hall-da-fama", "/ranking", "/comunidades", "/noticias", "/patrocinadores", "/oportunidades", "/biblioteca", "/pessoas"].includes(path)) return true;
   if (/^\/desafios\/[^/]+$/.test(path) || /^\/desafios\/[^/]+\/resultados$/.test(path) || /^\/comunidades\/[^/]+$/.test(path) || /^\/perfil\/[^/]+$/.test(path)) return true;
   return false;
