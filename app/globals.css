@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { --ng-primary:#7024D6; --ng-gold:#F4B900; }
+html { scroll-behavior: smooth; }
+body { @apply bg-page text-ink antialiased; }
+:focus-visible { outline: 3px solid #F4B900; outline-offset: 2px; border-radius: 8px; }
+.pattern-dots { background-image: radial-gradient(rgba(255,255,255,.22) 1.5px, transparent 1.5px); background-size: 16px 16px; }
+.pattern-stripes { background-image: repeating-linear-gradient(135deg, #F4B900 0 14px, #E8AE00 14px 28px); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

@@ -1,0 +1,65 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { Bell, LogOut, Menu, MessageCircle, Settings, Shield, User, X } from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { Button } from "@/components/ui";
+import { canAccessAdmin, useAuth } from "@/lib/auth";
+
+const links: [string, string][] = [["Início", "/dashboard"], ["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"]];
+
+export function NavBar() {
+  const { user, signOut } = useAuth();
+  const path = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const active = (h: string) => path === h || (h !== "/dashboard" && path.startsWith(h));
+  const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
+        <Logo />
+        <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 lg:flex">
+          {links.map(([l, h]) => <Link key={h} href={user || h !== "/dashboard" ? h : "/"} aria-current={active(h) ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium ${active(h) ? "bg-brand-soft text-brand" : "text-ink hover:bg-brand-soft"}`}>{l}</Link>)}
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          {user ? (
+            <>
+              <Link href="/notificacoes" aria-label="Notificações" className="rounded-lg p-2 hover:bg-brand-soft"><Bell className="h-5 w-5" /></Link>
+              <Link href="/mensagens" aria-label="Mensagens" className="hidden rounded-lg p-2 hover:bg-brand-soft sm:block"><MessageCircle className="h-5 w-5" /></Link>
+              <div className="relative">
+                <button onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-semibold text-white">{initial}</button>
+                {menu && (
+                  <div role="menu" className="absolute right-0 mt-2 w-56 rounded-card border border-line bg-white p-2 shadow-card" onClick={() => setMenu(false)}>
+                    <p className="px-3 py-2 text-xs text-muted">{user.name} · {user.role}</p>
+                    <MenuLink href="/perfil" icon={<User className="h-4 w-4" />}>O meu perfil</MenuLink>
+                    <MenuLink href="/participacoes" icon={<User className="h-4 w-4" />}>Minhas participações</MenuLink>
+                    <MenuLink href="/definicoes" icon={<Settings className="h-4 w-4" />}>Definições</MenuLink>
+                    {canAccessAdmin(user.role) && <MenuLink href="/admin" icon={<Shield className="h-4 w-4" />}>Back-office</MenuLink>}
+                    <button role="menuitem" onClick={async () => { await signOut(); router.push("/"); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-bad hover:bg-brand-soft"><LogOut className="h-4 w-4" />Sair</button>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <><Button href="/entrar" variant="ghost" size="sm">Entrar</Button><Button href="/criar-conta" variant="outline" size="sm" className="hidden sm:inline-flex">Criar conta</Button></>
+          )}
+          <Button href="/desafios" variant="gold" size="sm" className="hidden sm:inline-flex">Explorar desafios</Button>
+          <button onClick={() => setOpen((o) => !o)} className="rounded-lg p-2 hover:bg-brand-soft lg:hidden" aria-label="Abrir menu" aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        </div>
+      </div>
+      {open && (
+        <nav aria-label="Menu móvel" className="border-t border-line bg-white px-4 py-3 lg:hidden" onClick={() => setOpen(false)}>
+          {[...links, ["Mensagens", "/mensagens"] as [string, string]].map(([l, h]) => <Link key={h} href={h} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-brand-soft">{l}</Link>)}
+          <Button href="/desafios" variant="gold" className="mt-2 w-full">Explorar desafios</Button>
+        </nav>
+      )}
+    </header>
+  );
+}
+function MenuLink({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return <Link role="menuitem" href={href} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-brand-soft">{icon}{children}</Link>;
+}

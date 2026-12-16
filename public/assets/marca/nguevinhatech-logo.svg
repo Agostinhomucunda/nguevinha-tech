@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240">
+ <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7B35E8"/><stop offset="1" stop-color="#4B168F"/></linearGradient></defs>
+ <rect x="20" y="28" width="184" height="184" rx="48" fill="url(#g)"/>
+ <path d="M66 166V74h24l67 58V74h24v92h-23L90 106v60z" fill="#fff"/>
+ <circle cx="174" cy="58" r="13" fill="#F4B900"/>
+ <text x="236" y="155" font-family="Arial, Helvetica, sans-serif" font-size="98" font-weight="800" letter-spacing="-4" fill="#32105F">Nguevinha</text>
+ <text x="700" y="155" font-family="Arial, Helvetica, sans-serif" font-size="98" font-weight="800" letter-spacing="-5" fill="#F0B400">Tech</text>
+</svg>

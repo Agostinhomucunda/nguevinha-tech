@@ -1,0 +1,48 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { BarChart3, BookImage, ClipboardCheck, Flag, Handshake, Trophy, Users, Swords } from "lucide-react";
+import { DemoBanner } from "@/components/layout/DemoBanner";
+import { NavBar } from "@/components/layout/NavBar";
+import { Spinner } from "@/components/ui";
+import { canAccessAdmin, useAuth } from "@/lib/auth";
+import type { Role } from "@/types";
+
+const items: { href: string; label: string; icon: React.ReactNode; roles: Role[] }[] = [
+  { href: "/admin", label: "Painel", icon: <BarChart3 className="h-4 w-4" />, roles: ["administrador", "moderador", "avaliador"] },
+  { href: "/admin/desafios", label: "Desafios", icon: <Swords className="h-4 w-4" />, roles: ["administrador"] },
+  { href: "/admin/participantes", label: "Participantes e submissões", icon: <Users className="h-4 w-4" />, roles: ["administrador"] },
+  { href: "/admin/avaliacao", label: "Avaliação (júri)", icon: <ClipboardCheck className="h-4 w-4" />, roles: ["administrador", "avaliador"] },
+  { href: "/admin/resultados", label: "Resultados", icon: <Trophy className="h-4 w-4" />, roles: ["administrador"] },
+  { href: "/admin/biblioteca", label: "Biblioteca", icon: <BookImage className="h-4 w-4" />, roles: ["administrador", "moderador"] },
+  { href: "/admin/moderacao", label: "Moderação", icon: <Flag className="h-4 w-4" />, roles: ["administrador", "moderador"] },
+  { href: "/admin/patrocinadores", label: "Patrocinadores", icon: <Handshake className="h-4 w-4" />, roles: ["administrador"] },
+];
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { user, ready } = useAuth();
+  const path = usePathname();
+  const router = useRouter();
+  const allowed = canAccessAdmin(user?.role);
+  const here = items.find((i) => i.href === path);
+  const roleOk = !here || (user && here.roles.includes(user.role));
+  useEffect(() => { if (ready && !user) router.replace(`/entrar?next=${encodeURIComponent(path)}`); }, [ready, user, path, router]);
+
+  if (!ready || !user) return <Spinner label="A verificar sessão…" />;
+  if (!allowed || !roleOk) return (<><NavBar /><main id="conteudo" className="mx-auto max-w-xl p-10 text-center"><h1 className="text-xl font-bold text-brand-dark">Sem permissão</h1><p className="mt-2 text-sm text-muted">A tua conta ({user.role}) não tem acesso a esta área. Em demonstração, entra com um e-mail que comece por “admin”, “jurado” ou “mod”.</p><Link href="/dashboard" className="mt-4 inline-block text-brand underline">Voltar ao início</Link></main></>);
+
+  return (
+    <>
+      <DemoBanner /><NavBar />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[230px_1fr]">
+        <nav aria-label="Back-office" className="flex gap-1 overflow-x-auto lg:flex-col">
+          {items.filter((i) => i.roles.includes(user.role)).map((i) => (
+            <Link key={i.href} href={i.href} aria-current={path === i.href ? "page" : undefined} className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${path === i.href ? "bg-brand text-white" : "hover:bg-brand-soft"}`}>{i.icon}{i.label}</Link>
+          ))}
+        </nav>
+        <main id="conteudo">{children}</main>
+      </div>
+    </>
+  );
+}
