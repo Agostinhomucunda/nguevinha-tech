@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Award, CalendarDays, ChevronRight, Medal, Trophy } from "lucide-react";
 import { ChallengeCard } from "@/components/ChallengeCard";
 import { Mascot } from "@/components/Mascot";
+import { MembershipCard } from "@/components/MembershipCard";
 import { Badge, Button, Card, ErrorState, ProgressBar, Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { timeLeftLabel } from "@/lib/domain";
@@ -28,6 +29,7 @@ export default function Dashboard() {
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
         <div><h1 className="text-3xl font-extrabold text-brand-dark">Bom dia, {first}!</h1><p className="text-muted">Tens {parts.length} participação(ões) e {soon.length + 1} desafios abertos a explorar.</p></div>
+        <MembershipCard variant="dashboard" name={user?.name ?? "Membro"} level="Iniciante" xp={1240} />
         {featured && (
           <Card className="shine-card relative overflow-hidden border-white/70 bg-gradient-to-br from-white via-brand-soft/80 to-[#f7efff] p-0 shadow-xl backdrop-blur-md">
             <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-brand/10 blur-2xl" />
