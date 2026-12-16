@@ -30,9 +30,9 @@ button:active, a:active { transform: translateY(1px); }
 .referral-orbit { position: absolute; border: 1px solid rgba(255,231,153,.3); border-radius: 999px; transform: rotate(-18deg); pointer-events: none; }
 .referral-orbit-one { right: -2rem; top: 1.5rem; height: 15rem; width: 25rem; }
 .referral-orbit-two { right: 1rem; top: 3.2rem; height: 10rem; width: 19rem; border-color: rgba(255,231,153,.15); }
-.referral-wallet-stage { position: relative; min-height: 11rem; }
-.referral-wallet-large { position: absolute; right: 15%; top: 0; z-index: 2; width: 13rem; height: 10rem; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(18,7,42,.35)); }
-.referral-hero-coin { position: absolute; right: 4%; top: 3.5rem; z-index: 3; width: 5rem; height: 5rem; object-fit: contain; animation: referral-spin 3.8s ease-in-out infinite; filter: drop-shadow(0 8px 8px rgba(244,185,0,.45)); }
+.referral-wallet-stage { position: relative; min-height: 8.5rem; }
+.referral-wallet-large { position: absolute; right: 15%; top: -.5rem; z-index: 2; width: 10.5rem; height: 8rem; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(18,7,42,.35)); }
+.referral-hero-coin { position: absolute; right: 4%; top: 2.5rem; z-index: 3; width: 4rem; height: 4rem; object-fit: contain; animation: referral-spin 3.8s ease-in-out infinite; filter: drop-shadow(0 8px 8px rgba(244,185,0,.45)); }
 .referral-spark { position: absolute; z-index: 4; color: #ffe697; animation: referral-float 2s ease-in-out infinite; }
 .referral-spark-a { right: 22%; top: 1rem; font-size: 1.8rem; }
 .referral-spark-b { right: 5%; top: 8rem; font-size: 1rem; animation-delay: .5s; }
