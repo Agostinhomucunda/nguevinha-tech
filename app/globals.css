@@ -17,6 +17,15 @@ button:active, a:active { transform: translateY(1px); }
 .membership-card::before { content: ""; position: absolute; right: 1rem; top: 1rem; width: 7rem; height: 7rem; border: 1px solid rgba(255,231,153,.28); border-radius: 999px; box-shadow: 0 0 0 18px rgba(255,231,153,.04), 0 0 0 36px rgba(255,231,153,.03); pointer-events: none; }
 .community-row, .community-panel { background: linear-gradient(135deg, #38206c 0%, #24194f 100%); }
 .community-row { box-shadow: 0 8px 18px rgba(36,16,71,.12), inset 0 1px 0 rgba(255,255,255,.1); }
+.referral-coin { animation: referral-float 2.8s ease-in-out infinite; }
+.referral-coin:hover { animation-play-state: paused; transform: scale(1.08); }
+.referral-coin-image { width: 2.25rem; height: 2.25rem; object-fit: contain; animation: referral-spin 3.4s ease-in-out infinite; }
+.referral-hero { background: linear-gradient(120deg, #2b1454 0%, #4d2388 62%, #70439c 100%); }
+.referral-art { object-fit: contain; }
+.referral-wallet-art { width: 10rem; height: 7rem; }
+.referral-watermark { pointer-events: none; }
+@keyframes referral-spin { 0%, 12% { transform: rotateY(0deg) rotate(-8deg); } 48% { transform: rotateY(180deg) rotate(8deg); } 82%, 100% { transform: rotateY(360deg) rotate(-8deg); } }
+@keyframes referral-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .shine-card { position: relative; isolation: isolate; overflow: hidden; }
 .shine-card::after { content: ""; position: absolute; z-index: 20; top: -45%; bottom: -45%; left: -55%; width: 30%; pointer-events: none; transform: translateX(-120%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: card-shine 6.5s ease-in-out infinite; }
 @keyframes card-shine { 0%, 56% { transform: translateX(-120%) rotate(18deg); opacity: 0; } 62% { opacity: 1; } 76%, 100% { transform: translateX(460%) rotate(18deg); opacity: 0; } }

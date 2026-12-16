@@ -1,6 +1,7 @@
 import { Award, ChevronRight, Crown, Sparkles, Users, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui";
+import { ReferralCoin } from "@/components/ReferralCoin";
 
 type MembershipCardProps = {
   variant: "dashboard" | "profile";
@@ -16,6 +17,7 @@ export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, act
   if (isDashboard) {
     return (
       <section aria-label="Membro Premium" className="membership-card membership-card-dashboard shine-card relative overflow-hidden rounded-[1.35rem] border border-[#f3d37b]/70 p-3 text-white shadow-xl sm:p-4">
+        <ReferralCoin />
         <div className="membership-grid absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="membership-glow absolute -right-10 -top-16 h-48 w-48 rounded-full bg-[#f6ca54]/25 blur-2xl" aria-hidden="true" />
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
@@ -52,6 +54,7 @@ export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, act
 
   return (
     <section aria-label="Perfil Premium" className="membership-card membership-card-profile shine-card relative overflow-hidden rounded-[1.35rem] border border-[#e5c76f]/70 p-4 text-white shadow-xl sm:p-5">
+      <ReferralCoin />
       <div className="membership-grid absolute inset-0 opacity-35" aria-hidden="true" />
       <div className="relative z-10 flex flex-wrap items-center gap-4 sm:gap-5">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-[#f6d782]/70 bg-gradient-to-br from-[#7a32ed] to-[#30105f] text-3xl font-bold text-white shadow-[0_0_0_5px_rgba(246,215,130,.15)] sm:h-24 sm:w-24 sm:text-4xl" aria-hidden="true">{name[0]?.toUpperCase() ?? "N"}</div>
