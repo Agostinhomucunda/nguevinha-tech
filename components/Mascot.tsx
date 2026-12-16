@@ -1,4 +1,5 @@
 export type Pose = "corpo-inteiro" | "apontando" | "celular" | "pensando" | "vitoria" | "surpresa" | "trofeu" | "laptop" | "apresentando" | "ideia" | "bracos-cruzados" | "celebrando" | "megafone" | "tablet" | "joinha";
+import { publicPath } from "@/lib/paths";
 
 const alts: Record<Pose, string> = {
   "corpo-inteiro": "Mascote da NguevinhaTech a fazer joinha", apontando: "Mascote a apontar para ti", celular: "Mascote a mostrar a app no telemóvel",
@@ -9,5 +10,5 @@ const alts: Record<Pose, string> = {
 
 /** A mascote só aparece em locais de apoio (boas-vindas, vazios, ajuda, destaque, submissão, vencedores). */
 export function Mascot({ pose, className = "h-40 w-auto" }: { pose: Pose; className?: string }) {
-  return <img src={`/assets/mascote/${pose}.png`} alt={alts[pose]} className={`${className} select-none object-contain`} loading="lazy" draggable={false} />;
+  return <img src={publicPath(`/assets/mascote/${pose}.png`)} alt={alts[pose]} className={`${className} select-none object-contain`} loading="lazy" draggable={false} />;
 }
