@@ -22,8 +22,8 @@ export default function Landing() {
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 lg:grid-cols-2">
           <div>
             <Badge tone="gold">Participação gratuita · Prémios financiados</Badge>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">Mostra o teu talento. <span className="text-gold">Ganha desafios.</span> Cresce em comunidade.</h1>
-            <p className="mt-4 max-w-xl text-white/80">A NguevinhaTech é a plataforma angolana de desafios e competições onde descobres pessoas com os mesmos interesses, constróis portfólio e conquistas prémios reais.</p>
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">Descobre pessoas. <span className="text-gold">Mostra o teu talento.</span> Vai mais longe.</h1>
+            <p className="mt-4 max-w-xl text-white/80">A NguevinhaTech é a plataforma angolana de desafios e comunidades onde encontras pessoas com os mesmos interesses, constróis portfólio e crias novas oportunidades.</p>
             <div className="mt-6 flex flex-wrap gap-3"><Button href="/criar-conta" variant="gold">Criar conta grátis</Button><Button href="/desafios" variant="outline" className="!border-white !bg-transparent !text-white hover:!bg-white/10">Ver desafios</Button></div>
             <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 text-center"><Stat n="5" l="desafios" /><Stat n="3 100+" l="membros (demo)" /><Stat n="5" l="comunidades" /></dl>
           </div>

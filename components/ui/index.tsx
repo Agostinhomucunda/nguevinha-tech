@@ -27,7 +27,7 @@ export function Button({ variant = "primary", loading, href, size = "md", classN
 
 /* ---------- Card / Badge ---------- */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-card border border-line bg-white p-5 shadow-card", className)}>{children}</div>;
+  return <div className={cx("rounded-card border border-line bg-white p-5 shadow-card transition-shadow hover:shadow-lg", className)}>{children}</div>;
 }
 const tones = { brand: "bg-brand-soft text-brand", gold: "bg-[#FFF3CC] text-[#7A5A00]", ok: "bg-[#DDF3EC] text-ok", bad: "bg-[#FBE3E5] text-bad", gray: "bg-gray-100 text-gray-600" };
 export function Badge({ children, tone = "brand" }: { children: ReactNode; tone?: keyof typeof tones }) {

@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Bell, LogOut, Menu, MessageCircle, Settings, Shield, User, X } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, MessageCircle, Settings, Shield, User, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { canAccessAdmin, useAuth } from "@/lib/auth";
 
-const links: [string, string][] = [["Início", "/dashboard"], ["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"]];
+const appLinks: [string, string][] = [["Início", "/dashboard"], ["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"]];
+const publicLinks: [string, string][] = [["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Como funciona", "/sobre"]];
+const moreLinks: [string, string][] = [["Hall da Fama", "/hall-da-fama"], ["Notícias", "/noticias"], ["Oportunidades", "/oportunidades"], ["Patrocinadores", "/patrocinadores"], ["Centro de ajuda", "/ajuda"]];
 
 export function NavBar() {
   const { user, signOut } = useAuth();
@@ -15,7 +17,10 @@ export function NavBar() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const active = (h: string) => path === h || (h !== "/dashboard" && path.startsWith(h));
+  const [moreOpen, setMoreOpen] = useState(false);
+  const links = user ? appLinks : publicLinks;
+  const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  const active = (h: string) => normalizedPath === h || (h !== "/dashboard" && normalizedPath.startsWith(h));
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
 
   return (
@@ -24,6 +29,10 @@ export function NavBar() {
         <Logo />
         <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 lg:flex">
           {links.map(([l, h]) => <Link key={h} href={user || h !== "/dashboard" ? h : "/"} aria-current={active(h) ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium ${active(h) ? "bg-brand-soft text-brand" : "text-ink hover:bg-brand-soft"}`}>{l}</Link>)}
+          <div className="relative">
+            <button type="button" onClick={() => setMoreOpen((v) => !v)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-brand-soft" aria-expanded={moreOpen}>Mais opções<ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? "rotate-180" : ""}`} /></button>
+            {moreOpen && <div className="absolute left-0 top-full z-50 mt-2 w-52 rounded-card border border-line bg-white p-2 shadow-xl">{moreLinks.map(([l, h]) => <Link key={h} href={h} onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink hover:bg-brand-soft">{l}</Link>)}</div>}
+          </div>
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {user ? (
@@ -53,7 +62,7 @@ export function NavBar() {
       </div>
       {open && (
         <nav aria-label="Menu móvel" className="border-t border-line bg-white px-4 py-3 lg:hidden" onClick={() => setOpen(false)}>
-          {[...links, ["Mensagens", "/mensagens"] as [string, string]].map(([l, h]) => <Link key={h} href={h} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-brand-soft">{l}</Link>)}
+          {[...links, ...(user ? [["Mensagens", "/mensagens"] as [string, string]] : []), ...moreLinks].map(([l, h]) => <Link key={h} href={h} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-brand-soft">{l}</Link>)}
           <Button href="/desafios" variant="gold" className="mt-2 w-full">Explorar desafios</Button>
         </nav>
       )}

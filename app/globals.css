@@ -4,6 +4,9 @@
 :root { --ng-primary:#7024D6; --ng-gold:#F4B900; }
 html { scroll-behavior: smooth; }
 body { @apply bg-page text-ink antialiased; }
+::selection { background: rgba(112,36,214,.18); color: #35106c; }
+a, button, input, textarea, select { transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+button:active, a:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid #F4B900; outline-offset: 2px; border-radius: 8px; }
 .pattern-dots { background-image: radial-gradient(rgba(255,255,255,.22) 1.5px, transparent 1.5px); background-size: 16px 16px; }
 .pattern-stripes { background-image: repeating-linear-gradient(135deg, #F4B900 0 14px, #E8AE00 14px 28px); }
