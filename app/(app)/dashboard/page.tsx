@@ -8,27 +8,24 @@ import { Badge, Button, Card, ErrorState, ProgressBar, Spinner } from "@/compone
 import { useAuth } from "@/lib/auth";
 import { timeLeftLabel } from "@/lib/domain";
 import { useAsync } from "@/lib/useAsync";
-import { listChallenges, listParticipations } from "@/services/challenges";
+import { listChallenges } from "@/services/challenges";
 import { listCommunities } from "@/services/communities";
 import { listPeople } from "@/services/content";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(async () => {
-    const [ch, com, ppl, parts] = await Promise.all([listChallenges(), listCommunities(), listPeople(), listParticipations(user?.id ?? "")]);
-    return { ch, com, ppl, parts };
+    const [ch, com, ppl] = await Promise.all([listChallenges(), listCommunities(), listPeople()]);
+    return { ch, com, ppl };
   }, [user?.id]);
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? "Sem dados"} onRetry={reload} />;
-  const { ch, com, ppl, parts } = data;
+  const { ch, com, ppl } = data;
   const featured = ch.find((c) => c.demo && c.featured) ?? ch.find((c) => c.featured) ?? ch[0];
   const soon = ch.filter((c) => c.status === "aberto" && c.id !== featured?.id).slice(0, 3);
-  const first = (user?.name ?? "").split(" ")[0];
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
-        <div><h1 className="text-3xl font-extrabold text-brand-dark">Bom dia, {first}!</h1><p className="text-muted">Tens {parts.length} participação(ões) e {soon.length + 1} desafios abertos a explorar.</p></div>
         <MembershipCard variant="dashboard" name={user?.name ?? "Membro"} level="Iniciante" xp={1240} />
         {featured && (
           <Card className="shine-card relative overflow-hidden border-white/70 bg-gradient-to-br from-white via-brand-soft/80 to-[#f7efff] p-0 shadow-xl backdrop-blur-md">
