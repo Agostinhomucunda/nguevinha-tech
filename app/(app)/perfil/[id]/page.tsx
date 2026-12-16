@@ -1,16 +1,18 @@
-"use client";
-import { useParams } from "next/navigation";
-import { EmptyState } from "@/components/EmptyState";
-import { ErrorState, Spinner } from "@/components/ui";
-import { ProfileView } from "@/features/ProfileView";
-import { useAsync } from "@/lib/useAsync";
-import { getPerson } from "@/services/content";
+import ClientPage from "./ClientPage";
+
+export function generateStaticParams() {
+  return [
+    { id: "ana-mendes" },
+    { id: "carlos-junior" },
+    { id: "maria-sebastiao" },
+    { id: "paulo-gomes" },
+    { id: "rita-costa" },
+    { id: "nuno-batista" },
+    { id: "luisa-pedro" },
+    { id: "bruno-dias" },
+  ];
+}
 
 export default function Page() {
-  const { id } = useParams<{ id: string }>();
-  const { data, loading, error, reload } = useAsync(() => getPerson(id), [id]);
-  if (loading) return <Spinner />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!data) return <EmptyState title="Perfil não encontrado" />;
-  return <ProfileView p={data} />;
+  return <ClientPage />;
 }
