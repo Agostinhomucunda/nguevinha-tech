@@ -23,7 +23,7 @@ export function ChallengeCard({ c }: { c: Challenge }) {
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } };
   return (
     <>
-      <div role="button" tabIndex={0} onClick={toggle} onKeyDown={onKeyDown} aria-label={`Abrir informações sobre ${c.title}`} className="group flex cursor-pointer flex-col overflow-hidden rounded-card border border-white/70 bg-white/75 shadow-card backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
+      <div role="button" tabIndex={0} onClick={toggle} onKeyDown={onKeyDown} aria-label={`Abrir informações sobre ${c.title}`} className="shine-card group flex cursor-pointer flex-col overflow-hidden rounded-card border border-white/70 bg-white/75 shadow-card backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
       <CoverBand style={c.cover} label={c.category} className="h-20" />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex flex-wrap gap-1.5"><Badge tone={open ? "ok" : "gray"}>{statusLabels[c.status]}</Badge><Badge tone="brand">{c.level}</Badge><DemoTag /></div>

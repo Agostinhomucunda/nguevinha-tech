@@ -29,7 +29,7 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div><h1 className="text-3xl font-extrabold text-brand-dark">Bom dia, {first}!</h1><p className="text-muted">Tens {parts.length} participação(ões) e {soon.length + 1} desafios abertos a explorar.</p></div>
         {featured && (
-          <Card className="relative overflow-hidden border-white/70 bg-gradient-to-br from-white via-brand-soft/80 to-[#f7efff] p-0 shadow-xl backdrop-blur-md">
+          <Card className="shine-card relative overflow-hidden border-white/70 bg-gradient-to-br from-white via-brand-soft/80 to-[#f7efff] p-0 shadow-xl backdrop-blur-md">
             <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-brand/10 blur-2xl" />
             <div className="relative grid items-center gap-5 p-5 sm:grid-cols-[180px_1fr] sm:p-6">
               <div className="relative flex min-h-36 items-center justify-center overflow-hidden rounded-2xl bg-brand-deep/95"><div className="pattern-dots absolute inset-0 opacity-30" /><Mascot pose="apontando" className="relative z-10 h-36 w-auto drop-shadow-xl" /></div>

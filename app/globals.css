@@ -10,4 +10,7 @@ button:active, a:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid #F4B900; outline-offset: 2px; border-radius: 8px; }
 .pattern-dots { background-image: radial-gradient(rgba(255,255,255,.22) 1.5px, transparent 1.5px); background-size: 16px 16px; }
 .pattern-stripes { background-image: repeating-linear-gradient(135deg, #F4B900 0 14px, #E8AE00 14px 28px); }
+.shine-card { position: relative; isolation: isolate; overflow: hidden; }
+.shine-card::after { content: ""; position: absolute; z-index: 20; top: -45%; bottom: -45%; left: -55%; width: 30%; pointer-events: none; transform: translateX(-120%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: card-shine 6.5s ease-in-out infinite; }
+@keyframes card-shine { 0%, 56% { transform: translateX(-120%) rotate(18deg); opacity: 0; } 62% { opacity: 1; } 76%, 100% { transform: translateX(460%) rotate(18deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

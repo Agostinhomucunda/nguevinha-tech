@@ -67,7 +67,7 @@ export async function getParticipation(userId: string, challengeId: string) {
 
 export async function participate(userId: string, challenge: Challenge, input: { mode: "individual" | "equipa"; teamName?: string; members?: string[] }): Promise<Participation> {
   if (challenge.status !== "aberto") throw new Error("Este desafio não está aberto a participações.");
-  if (!supabase) {
+  if (!supabase || !challenge.dbId) {
     await wait();
     const list = demoGet<Participation[]>("participations", []);
     if (list.some((p) => p.challengeId === challenge.id)) throw new Error("Já estás inscrito neste desafio.");
@@ -108,7 +108,7 @@ export async function listSubmissions(userId: string, challengeId?: string): Pro
 export async function submitWork(userId: string, challenge: Challenge, input: { title: string; description: string; links: string[]; files: File[] }): Promise<Submission> {
   if (!isOpenForSubmission(challenge)) throw new Error("O prazo terminou: já não é possível submeter ou alterar.");
   const links = input.links.map((l) => l.trim()).filter(Boolean);
-  if (!supabase) {
+  if (!supabase || !challenge.dbId) {
     await wait(600);
     const all = demoGet<Submission[]>("submissions", []);
     const version = all.filter((s) => s.challengeId === challenge.id).length + 1;

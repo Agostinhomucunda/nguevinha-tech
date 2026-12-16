@@ -32,7 +32,7 @@ export default function Landing() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12">
-        <div className="overflow-hidden rounded-card border border-line bg-white shadow-card md:grid md:grid-cols-[1fr_auto]">
+        <div className="shine-card overflow-hidden rounded-card border border-line bg-white shadow-card md:grid md:grid-cols-[1fr_auto]">
           <div>
             <CoverBand style={featured.cover} label="Desafio em destaque" className="h-16" />
             <div className="p-6">
