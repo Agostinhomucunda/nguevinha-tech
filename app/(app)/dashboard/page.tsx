@@ -39,7 +39,7 @@ export default function Dashboard() {
             </div>
           </Card>
         )}
-        <section><div className="mb-3 flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><Link href="/desafios" className="text-sm font-semibold text-brand hover:underline">Ver todos</Link></div><div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} compactMobile demo={c.demo ?? true} />)}</div></section>
+        <section><div className="mb-3"><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} compactMobile demo={c.demo ?? true} />)}</div><Button href="/desafios" variant="outline" size="sm" className="mt-4 w-full">Ver mais</Button></section>
         <section><h2 className="mb-3 text-lg font-bold text-brand-dark">Atividade nas tuas comunidades</h2><Card className="divide-y divide-line p-0">{com.slice(0, 3).map((c) => <Link key={c.id} href={`/comunidades/${c.id}`} className="flex items-center justify-between p-4 hover:bg-brand-soft"><div><p className="font-medium">{c.name}</p><p className="text-xs text-muted">{c.members} membros</p></div><span className="text-xs text-brand">Abrir</span></Link>)}</Card></section>
       </div>
       <aside className="grid grid-cols-3 items-stretch gap-2 lg:block lg:space-y-4">
