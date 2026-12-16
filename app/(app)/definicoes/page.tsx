@@ -1,18 +1,27 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Card, Checkbox, Input, PageHeader, Select, Tabs, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/lib/auth";
 import { demoGet, demoSet } from "@/lib/demoDb";
+import { getProfileSettings, saveProfileSettings, type ProfileSettings } from "@/services/profiles";
 
 const tabs = [{ id: "perfil", label: "Perfil" }, { id: "privacidade", label: "Privacidade e segurança" }, { id: "notificacoes", label: "Notificações" }, { id: "conta", label: "Conta" }];
 export default function Page() {
   const { user, signOut } = useAuth();
   const toast = useToast();
   const [t, setT] = useState("perfil");
-  const [s, setS] = useState(() => demoGet("settings", { name: user?.name ?? "", bio: "", city: "", showEmail: false, showPhone: false, publishWork: true, notifChallenges: true, notifMessages: true, notifNews: false }));
+  const [s, setS] = useState<ProfileSettings & { notifChallenges: boolean; notifMessages: boolean; notifNews: boolean }>(() => demoGet("settings", { name: user?.name ?? "", bio: "", city: "", showEmail: false, showPhone: false, publishWork: true, notifChallenges: true, notifMessages: true, notifNews: false }));
   const [err, setErr] = useState("");
-  const save = () => { if (s.name.trim().length < 2) return setErr("Indica o teu nome."); setErr(""); demoSet("settings", s); toast("Definições guardadas."); };
+  useEffect(() => {
+    if (!user) return;
+    void getProfileSettings(user.id).then((profile) => setS((current) => ({ ...current, ...profile }))).catch((e: unknown) => setErr(e instanceof Error ? e.message : "Não foi possível carregar o perfil."));
+  }, [user]);
+  const save = () => {
+    if (s.name.trim().length < 2) return setErr("Indica o teu nome.");
+    setErr("");
+    void saveProfileSettings(user?.id ?? "demo-user", s).then(() => { demoSet("settings", s); toast("Definições guardadas."); }).catch((e: unknown) => setErr(e instanceof Error ? e.message : "Não foi possível guardar as definições."));
+  };
   return (<><PageHeader title="Definições" /><Tabs tabs={tabs} value={t} onChange={setT} />
     <Card className="max-w-2xl space-y-4">
       {t === "perfil" && <><Input label="Nome" value={s.name} onChange={(e) => setS({ ...s, name: e.target.value })} error={err} /><Input label="Cidade" value={s.city} onChange={(e) => setS({ ...s, city: e.target.value })} /><Textarea label="Sobre ti" value={s.bio} onChange={(e) => setS({ ...s, bio: e.target.value })} /></>}

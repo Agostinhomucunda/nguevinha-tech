@@ -6,6 +6,8 @@ import { Button, Card, Chip, ProgressBar, Select, Textarea } from "@/components/
 import { useToast } from "@/components/Toast";
 import { demoSet } from "@/lib/demoDb";
 import { interestOptions, skillOptions } from "@/lib/mock";
+import { useAuth } from "@/lib/auth";
+import { saveOnboarding } from "@/services/profiles";
 
 const steps = ["Interesses", "Hobbies e áreas", "Competências", "Nível", "Objetivos"];
 const goals = ["Ganhar prémios", "Construir portfólio", "Aprender", "Conhecer pessoas", "Encontrar oportunidades"];
@@ -13,6 +15,7 @@ const goals = ["Ganhar prémios", "Construir portfólio", "Aprender", "Conhecer 
 export default function Page() {
   const router = useRouter();
   const toast = useToast();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [d, setD] = useState({ interests: [] as string[], hobbies: "", area: "Tecnologia", skills: [] as string[], level: "Iniciante", goals: [] as string[] });
   const [error, setError] = useState("");
@@ -24,7 +27,10 @@ export default function Page() {
     if (step === 4 && d.goals.length === 0) { setError("Escolhe pelo menos um objetivo."); return; }
     setError("");
     if (step < steps.length - 1) { setStep(step + 1); return; }
-    demoSet("onboarding", d); toast("Perfil configurado! Bem-vindo à NguevinhaTech."); router.push("/dashboard");
+    void saveOnboarding(user?.id ?? "demo-user", d).then(() => {
+      toast("Perfil configurado! Bem-vindo à NguevinhaTech.");
+      router.push("/dashboard");
+    }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Não foi possível guardar o perfil."));
   }
   return (
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-10 md:grid-cols-[1fr_240px]">

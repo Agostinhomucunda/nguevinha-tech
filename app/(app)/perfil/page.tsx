@@ -1,12 +1,26 @@
 "use client";
+import { useEffect, useState } from "react";
 import { ProfileView } from "@/features/ProfileView";
 import { useAuth } from "@/lib/auth";
-import { demoGet } from "@/lib/demoDb";
+import { getOwnProfile } from "@/services/profiles";
 import type { Person } from "@/types";
 
 export default function Page() {
   const { user } = useAuth();
-  const ob = demoGet<{ interests?: string[]; skills?: string[]; area?: string; level?: string }>("onboarding", {});
-  const p: Person = { id: user?.id ?? "eu", name: user?.name ?? "Eu", area: ob.area ?? "—", skills: ob.skills ?? [], interests: ob.interests ?? [], location: "Angola", level: ob.level ?? "Iniciante", xp: 1240, bio: "Completa o teu perfil em Definições.", badges: [], openToCollab: true };
-  return <ProfileView p={p} own />;
+  const [profile, setProfile] = useState<Person | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!user) {
+      setProfile(null);
+      return;
+    }
+    void getOwnProfile(user.id)
+      .then(setProfile)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Não foi possível carregar o perfil."));
+  }, [user]);
+
+  if (error) return <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>;
+  if (!profile) return <p className="text-sm text-muted">A carregar o teu perfil…</p>;
+  return <ProfileView p={profile} own />;
 }
