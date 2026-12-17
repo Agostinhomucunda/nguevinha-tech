@@ -66,9 +66,9 @@ export function Textarea({ label, error, hint, ...p }: FP & TextareaHTMLAttribut
   const id = useId();
   return <FieldShell label={label} error={error} hint={hint} id={id}><textarea id={id} rows={4} aria-invalid={!!error} className={inputCls(error)} {...p} /></FieldShell>;
 }
-export function Select({ label, error, hint, options, ...p }: FP & SelectHTMLAttributes<HTMLSelectElement> & { options: string[] }) {
+export function Select({ label, error, hint, options, ...p }: FP & SelectHTMLAttributes<HTMLSelectElement> & { options: (string | { value: string; label: string })[] }) {
   const id = useId();
-  return <FieldShell label={label} error={error} hint={hint} id={id}><select id={id} aria-invalid={!!error} className={inputCls(error)} {...p}>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select></FieldShell>;
+  return <FieldShell label={label} error={error} hint={hint} id={id}><select id={id} aria-invalid={!!error} className={inputCls(error)} {...p}>{options.map((o) => { const option = typeof o === "string" ? { value: o, label: o } : o; return <option key={option.value} value={option.value}>{option.label}</option>; })}</select></FieldShell>;
 }
 export function Checkbox({ label, error, ...p }: { label: ReactNode; error?: string } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
