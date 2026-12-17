@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Share2 } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { EmptyState } from "@/components/EmptyState";
-import { Badge, Button, Card, DemoTag } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
 import { ChallengeGate, Crumbs } from "@/features/challenges/ChallengeGate";
 import { juryNotes, winners } from "@/lib/mock";
 import type { Challenge, PrizeStatus } from "@/types";
@@ -21,7 +21,7 @@ function Results({ c }: { c: Challenge }) {
   return (
     <>
       <Crumbs items={[["Desafios", "/desafios"], [c.title, `/desafios/${c.id}`], ["Resultados"]]} />
-      <div className="mb-6 flex items-center justify-between gap-3 overflow-hidden rounded-card bg-brand-dark p-4 text-white sm:p-6"><div className="min-w-0"><Badge tone="gold">Resultados oficiais · Edição 2026</Badge> <DemoTag /><h1 className="mt-2 text-xl font-extrabold sm:text-2xl">{c.title}</h1><p className="text-sm text-white/70">{c.participants} participantes</p></div><Mascot pose="trofeu" className="h-16 w-auto shrink-0 sm:h-36" /></div>
+      <div className="mb-6 flex items-center justify-between gap-3 overflow-hidden rounded-card bg-brand-dark p-4 text-white sm:p-6"><div className="min-w-0"><Badge tone="gold">Resultados oficiais · Edição 2026</Badge><h1 className="mt-2 text-xl font-extrabold sm:text-2xl">{c.title}</h1><p className="text-sm text-white/70">{c.participants} participantes</p></div><Mascot pose="trofeu" className="h-16 w-auto shrink-0 sm:h-36" /></div>
       <div className="mb-4 flex justify-end"><Button variant="outline" size="sm" onClick={share}><Share2 className="h-4 w-4" />{copied ? "Ligação copiada" : "Partilhar a minha conquista"}</Button></div>
       <div className="grid gap-4 sm:grid-cols-3">
         {podium.map((w, i) => (

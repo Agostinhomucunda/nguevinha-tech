@@ -3,8 +3,8 @@ import { publicPath } from "@/lib/paths";
 export type ProfileGender = "masculino" | "feminino";
 
 export const DEFAULT_AVATARS = {
-  masculino: publicPath("/assets/avatars/default-male.png"),
-  feminino: publicPath("/assets/avatars/default-female.png"),
+  masculino: publicPath("/assets/avatars/default-male.webp"),
+  feminino: publicPath("/assets/avatars/default-female.webp"),
 } as const;
 
 const FEMALE_NAMES = new Set(["ana", "maria", "rita", "luisa", "luísa", "joana", "carla", "sara", "beatriz", "ines", "inês"]);

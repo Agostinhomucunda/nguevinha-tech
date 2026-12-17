@@ -44,7 +44,7 @@ export async function publishResults(challengeId: string) {
 export interface Report { id: string; target: string; reason: string; status: "aberta" | "resolvida"; createdAt?: string; targetType?: string; }
 const seedReports: Report[] = [
   { id: "r1", target: "Post em “Programadores de Angola”", reason: "Possível spam", status: "aberta" },
-  { id: "r2", target: "Perfil de utilizador (demonstração)", reason: "Linguagem ofensiva", status: "aberta" },
+  { id: "r2", target: "Perfil de utilizador", reason: "Linguagem ofensiva", status: "aberta" },
 ];
 export const listReports = async () => {
   if (!supabase) return demoGet<Report[]>("reports", seedReports);

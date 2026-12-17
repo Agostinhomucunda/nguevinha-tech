@@ -25,7 +25,7 @@ export default function Page() {
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? ""} onRetry={reload} />;
 
-  const ownName = user?.name?.trim() || "Utilizador demo";
+  const ownName = user?.name?.trim() || "Utilizador";
   const ownRow = ranked.find((r) => r.name.toLocaleLowerCase("pt-PT") === ownName.toLocaleLowerCase("pt-PT"));
   const rows = ranked.filter((r) => a === "Todas" || r.area === a).map((r, i) => ({ ...r, pos: i + 1 }));
   const podium = rows.slice(0, 3);

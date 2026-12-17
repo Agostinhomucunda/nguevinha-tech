@@ -10,7 +10,7 @@ export function Footer() {
         <FooterCol title="Sobre" links={[["Como funciona", "/sobre"], ["Notícias", "/noticias"], ["Patrocinadores", "/patrocinadores"], ["Oportunidades", "/oportunidades"]]} />
         <FooterCol title="Apoio" links={[["Centro de ajuda", "/ajuda"], ["Entrar", "/entrar"], ["Criar conta", "/criar-conta"]]} />
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">© 2026 NguevinhaTech · Conteúdos de exemplo marcados como demonstração.</div>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">© 2026 NguevinhaTech</div>
     </footer>
   );
 }

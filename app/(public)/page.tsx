@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Compass, Medal, Send, Trophy, UserPlus, Users } from "lucide-react";
 import { ChallengeCard, CoverBand } from "@/components/ChallengeCard";
 import { Mascot } from "@/components/Mascot";
-import { Badge, Button, Card, DemoTag } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
 import { categories, challenges, communities, people, sponsors, winners } from "@/lib/mock";
 import { timeLeftLabel } from "@/lib/domain";
 import { useAuth } from "@/lib/auth";
@@ -29,7 +29,7 @@ export default function Landing() {
             <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">Descobre pessoas. <span className="text-gold">Mostra o teu talento.</span> Vai mais longe.</h1>
             <p className="mt-4 max-w-xl text-white/80">A NguevinhaTech é a plataforma angolana de desafios e comunidades onde encontras pessoas com os mesmos interesses, constróis portfólio e crias novas oportunidades.</p>
             <div className="mt-6 flex flex-wrap gap-3"><Button href="/criar-conta" variant="gold">Criar conta grátis</Button><Button href="/desafios" variant="outline" className="!border-white !bg-transparent !text-white hover:!bg-white/10">Ver desafios</Button></div>
-            <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 text-center"><Stat n="5" l="desafios" /><Stat n="3 100+" l="membros (demo)" /><Stat n="5" l="comunidades" /></dl>
+            <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 text-center"><Stat n="5" l="desafios" /><Stat n="3 100+" l="membros" /><Stat n="5" l="comunidades" /></dl>
           </div>
           <div className="flex justify-center"><Mascot pose="celular" className="h-72 w-auto drop-shadow-2xl sm:h-96" /></div>
         </div>
@@ -40,7 +40,7 @@ export default function Landing() {
           <div>
             <CoverBand style={featured.cover} label="Desafio em destaque" className="h-16" />
             <div className="p-6">
-              <div className="mb-2 flex gap-2"><Badge tone="ok">Aberto</Badge><DemoTag /></div>
+              <div className="mb-2 flex gap-2"><Badge tone="ok">Aberto</Badge></div>
               <h2 className="text-2xl font-bold text-brand-dark">{featured.title}</h2>
               <p className="mt-2 max-w-2xl text-muted">{featured.summary}</p>
               <p className="mt-3 text-sm">Termina em <strong>{timeLeftLabel(featured.deadline)}</strong> · {featured.participants} participantes · 1.º lugar <strong>{featured.prizes.first}</strong></p>
@@ -91,7 +91,7 @@ export default function Landing() {
       </Section>
 
       <Section title="Parceiros e patrocinadores" link={["/patrocinadores", "Propor um desafio"]}>
-        <div className="flex flex-wrap gap-3">{sponsors.map((s) => <div key={s.id} className="rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-brand-dark">{s.name} <span className="font-normal text-muted">(demo)</span></div>)}</div>
+        <div className="flex flex-wrap gap-3">{sponsors.map((s) => <div key={s.id} className="rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-brand-dark">{s.name}</div>)}</div>
       </Section>
     </>
   );

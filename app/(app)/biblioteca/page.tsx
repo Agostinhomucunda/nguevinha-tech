@@ -9,10 +9,10 @@ import { listLibrary } from "@/services/content";
 
 const tabs = [{ id: "todos", label: "Tudo" }, { id: "fotografia", label: "Fotografias" }, { id: "trabalho", label: "Trabalhos" }, { id: "edicao", label: "Edições" }, { id: "educativo", label: "Educativo" }];
 const coverFor: Record<LibraryItem["kind"], { src: string; alt: string; icon: typeof Camera }> = {
-  fotografia: { src: "/assets/mascote/celular.png", alt: "Mascote com um telemóvel, capa de fotografia", icon: Camera },
-  trabalho: { src: "/assets/mascote/laptop.png", alt: "Mascote com um computador, capa de trabalho", icon: Laptop },
-  edicao: { src: "/assets/mascote/trofeu.png", alt: "Mascote com um troféu, capa de edição", icon: Trophy },
-  educativo: { src: "/assets/mascote/tablet.png", alt: "Mascote com um tablet, capa educativa", icon: BookOpen },
+  fotografia: { src: "/assets/mascote/celular.webp", alt: "Mascote com um telemóvel, capa de fotografia", icon: Camera },
+  trabalho: { src: "/assets/mascote/laptop.webp", alt: "Mascote com um computador, capa de trabalho", icon: Laptop },
+  edicao: { src: "/assets/mascote/trofeu.webp", alt: "Mascote com um troféu, capa de edição", icon: Trophy },
+  educativo: { src: "/assets/mascote/tablet.webp", alt: "Mascote com um tablet, capa educativa", icon: BookOpen },
 };
 
 export default function Page() {

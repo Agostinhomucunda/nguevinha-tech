@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Bookmark, Clock, FileText, Trophy, Users } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { CoverBand } from "@/components/ChallengeCard";
-import { Badge, Button, Card, DemoTag, Tabs } from "@/components/ui";
+import { Badge, Button, Card, Tabs } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/lib/auth";
 import { demoGet, demoSet } from "@/lib/demoDb";
@@ -39,7 +39,7 @@ function Detail({ c }: { c: Challenge }) {
       <Crumbs items={[["Desafios", "/desafios"], [c.category], [c.title]]} />
       <div className="pb-16 lg:pb-0"><div className="overflow-hidden rounded-card border border-line bg-white shadow-card">
         <CoverBand style={c.cover} label={c.category} className="h-24" />
-        <div className="p-6"><div className="mb-2 flex flex-wrap gap-2"><Badge tone={open ? "ok" : "gray"}>{statusLabels[c.status]}</Badge><Badge>{c.level}</Badge><Badge tone="gray">{c.mode === "ambos" ? "Individual ou equipa" : c.mode === "equipa" ? "Equipa" : "Individual"}</Badge><DemoTag /></div>
+        <div className="p-6"><div className="mb-2 flex flex-wrap gap-2"><Badge tone={open ? "ok" : "gray"}>{statusLabels[c.status]}</Badge><Badge>{c.level}</Badge><Badge tone="gray">{c.mode === "ambos" ? "Individual ou equipa" : c.mode === "equipa" ? "Equipa" : "Individual"}</Badge></div>
           <h1 className="text-2xl font-extrabold text-brand-dark sm:text-3xl">{c.title}</h1><p className="mt-1 text-sm text-muted">Organizado por NguevinhaTech · Patrocinador: {c.sponsor} · {c.participants} participantes</p></div>
       </div>
       <section className="mt-4 rounded-card border border-line bg-white p-4 shadow-card" aria-labelledby="participants-heading"><div className="flex items-center justify-between gap-3"><div><h2 id="participants-heading" className="font-semibold text-brand-dark">Quem já participa</h2><p className="text-xs text-muted">Junta-te a uma comunidade de {c.participants} criadores</p></div><span className="flex items-center gap-1 text-sm font-semibold text-brand"><Users className="h-4 w-4" />{c.participants}</span></div><div className="mt-3 flex items-center gap-2">{people.slice(0,4).map((p) => <span key={p.id} title={p.name} aria-label={p.name} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-brand-soft text-xs font-bold text-brand">{p.name.split(" ").map(x=>x[0]).slice(0,2).join("")}</span>)}<span className="text-xs text-muted">e mais {Math.max(0,c.participants-4)} participantes</span></div><div className="mt-3"><div className="mb-1 flex justify-between text-xs text-muted"><span>Prazo e vagas</span><span>{open ? timeLeftLabel(c.deadline) : "Inscrições encerradas"}</span></div><div className="h-2 overflow-hidden rounded-full bg-brand-soft" role="progressbar" aria-label="Indicador visual de participação" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.round(c.participants/100*100))}><div className="h-full rounded-full bg-brand" style={{width:`${Math.min(100,c.participants)}%`}} /></div></div></section>

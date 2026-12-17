@@ -4,7 +4,7 @@ import { Award, CalendarDays, CheckCircle2, Clock, Medal, Trophy, Users, X } fro
 import { useState } from "react";
 import type { Challenge } from "@/types";
 import { useAuth } from "@/lib/auth";
-import { Badge, Button, DemoTag } from "./ui";
+import { Badge, Button } from "./ui";
 import { isOpenForSubmission, statusLabels, timeLeftLabel } from "@/lib/domain";
 
 const cx = (...a: (string | false | undefined | null)[]) => a.filter(Boolean).join(" ");
@@ -26,7 +26,7 @@ export function ChallengeCard({ c, compactMobile = false, demo = c.demo ?? true 
       <div role="button" tabIndex={0} onClick={toggle} onKeyDown={onKeyDown} aria-label={`Abrir informações sobre ${c.title}`} className={`shine-card group flex cursor-pointer flex-col overflow-hidden rounded-card border border-white/70 bg-white/75 shadow-card backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl ${compactMobile ? "min-w-0" : ""}`}>
       <CoverBand style={c.cover} label={c.category} compact={compactMobile} className={compactMobile ? "h-12 rounded-t-card p-2 sm:h-20 sm:p-3" : "h-20"} />
       <div className={compactMobile ? "flex flex-1 flex-col gap-1.5 p-2 sm:gap-2 sm:p-4" : "flex flex-1 flex-col gap-2 p-4"}>
-        <div className={`flex flex-wrap gap-1.5 ${compactMobile ? "[&>span]:px-1.5 [&>span]:text-[9px]" : ""}`}><Badge tone={open ? "ok" : "gray"}>{open ? statusLabels[c.status] : c.status === "aberto" ? "Prazo terminado" : statusLabels[c.status]}</Badge><Badge tone="brand">{c.level}</Badge>{demo && (compactMobile ? <><span aria-label="Conteúdo de demonstração" className="rounded-full bg-[#FFF3CC] px-1.5 py-0 text-[9px] font-medium text-[#7A5A00] sm:hidden">Demo</span><span className="hidden sm:inline-flex"><DemoTag /></span></> : <DemoTag />)}</div>
+        <div className={`flex flex-wrap gap-1.5 ${compactMobile ? "[&>span]:px-1.5 [&>span]:text-[9px]" : ""}`}><Badge tone={open ? "ok" : "gray"}>{open ? statusLabels[c.status] : c.status === "aberto" ? "Prazo terminado" : statusLabels[c.status]}</Badge><Badge tone="brand">{c.level}</Badge></div>
         <h3 className={`${compactMobile ? "line-clamp-2 text-[11px] sm:text-base" : "text-base"} font-semibold leading-snug text-brand-dark group-hover:text-brand`}>{c.title}</h3>
         <p className={`line-clamp-2 text-sm text-muted ${compactMobile ? "hidden sm:block" : ""}`}>{c.summary}</p>
         <div className={`${compactMobile ? "mt-auto flex-col items-start gap-1 pt-1 text-[10px] sm:flex-row sm:items-center sm:justify-between sm:pt-2 sm:text-xs" : "mt-auto flex items-center justify-between pt-2 text-xs"} flex text-muted`}>

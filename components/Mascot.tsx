@@ -10,5 +10,5 @@ const alts: Record<Pose, string> = {
 
 /** A mascote só aparece em locais de apoio (boas-vindas, vazios, ajuda, destaque, submissão, vencedores). */
 export function Mascot({ pose, className = "h-40 w-auto" }: { pose: Pose; className?: string }) {
-  return <img src={publicPath(`/assets/mascote/${pose}.png`)} alt={alts[pose]} className={`${className} select-none object-contain`} loading="lazy" draggable={false} />;
+  return <img src={publicPath(`/assets/mascote/${pose}.webp`)} alt={alts[pose]} className={`${className} select-none object-contain`} loading="lazy" draggable={false} />;
 }

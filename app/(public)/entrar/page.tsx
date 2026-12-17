@@ -47,7 +47,7 @@ function LoginForm() {
       </form>
       {!isSupabaseConfigured && (
         <div className="mt-6 rounded-xl bg-brand-soft p-4">
-          <p className="mb-2 text-xs font-semibold text-brand-dark">Modo demonstração — entrar como:</p>
+          <p className="mb-2 text-xs font-semibold text-brand-dark">Entrar rapidamente como:</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => quick("membro")}>Membro</Button>
             <Button size="sm" variant="outline" onClick={() => quick("avaliador", "/admin/avaliacao")}>Avaliador</Button>
