@@ -9,7 +9,7 @@ import { safeInternalPath } from "@/lib/navigation";
 import { validateRegister, type Errors } from "@/lib/validation";
 
 function CreateAccountForm() {
-  const { signUp } = useAuth();
+  const { signUp, verifyEmailOtp, resendSignupOtp } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const destination = safeInternalPath(params.get("next"), "/onboarding");
@@ -17,6 +17,8 @@ function CreateAccountForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
+  const [awaitingOtp, setAwaitingOtp] = useState(false);
+  const [otp, setOtp] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -25,15 +27,29 @@ function CreateAccountForm() {
     setLoading(true);
     try {
       const hasSession = await signUp(f.name, f.email, f.password, destination);
-      if (!hasSession) { setMsg("A conta foi criada. Confirma o teu e-mail e entra para continuares."); return; }
+      if (!hasSession) { setAwaitingOtp(true); setMsg("Enviámos um código de 6 dígitos para o teu e-mail."); return; }
       router.replace(destination);
     } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível criar a conta."); }
     finally { setLoading(false); }
   }
+  async function confirmEmail(e: React.FormEvent) {
+    e.preventDefault(); setLoading(true); setMsg("");
+    try { await verifyEmailOtp(f.email, otp.trim()); router.replace(destination); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível verificar o código."); } finally { setLoading(false); }
+  }
+  async function resendCode() {
+    setLoading(true); setMsg("");
+    try { await resendSignupOtp(f.email); setMsg("Enviámos um novo código."); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível reenviar o código."); } finally { setLoading(false); }
+  }
 
   return (
     <AuthCard title="Criar conta" subtitle="Grátis. Leva menos de um minuto." pose="vitoria">
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      {awaitingOtp ? <form onSubmit={confirmEmail} className="space-y-4" noValidate>
+        <p className="text-sm text-muted">Introduz o código recebido em <strong>{f.email}</strong> para confirmar a conta.</p>
+        <Input label="Código de verificação" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
+        {msg && <p role="status" className="rounded-lg bg-brand-soft p-2 text-sm text-brand-dark">{msg}</p>}
+        <Button type="submit" loading={loading} className="w-full" variant="gold">Confirmar e continuar</Button>
+        <button type="button" onClick={() => void resendCode()} className="w-full text-sm text-brand hover:underline">Reenviar código</button>
+      </form> : <form onSubmit={submit} className="space-y-4" noValidate>
         <Input label="Nome" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={errors.name} />
         <Input label="E-mail" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={errors.email} hint="O teu e-mail nunca é mostrado publicamente." />
         <Input label="Palavra-passe" type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={errors.password} />
@@ -41,7 +57,7 @@ function CreateAccountForm() {
         {msg && <p role="status" className="rounded-lg bg-brand-soft p-2 text-sm text-brand-dark">{msg}</p>}
         <Button type="submit" loading={loading} className="w-full" variant="gold">Criar conta</Button>
         <p className="text-center text-sm">Já tens conta? <Link href="/entrar" className="text-brand hover:underline">Entrar</Link></p>
-      </form>
+      </form>}
     </AuthCard>
   );
 }

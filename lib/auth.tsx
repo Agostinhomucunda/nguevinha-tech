@@ -9,6 +9,10 @@ interface AuthCtx {
   user: SessionUser | null;
   ready: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: (next?: string) => Promise<void>;
+  requestEmailOtp: (email: string) => Promise<void>;
+  verifyEmailOtp: (email: string, token: string) => Promise<void>;
+  resendSignupOtp: (email: string) => Promise<void>;
   signUp: (name: string, email: string, password: string, next?: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   resetPassword: (email: string, next?: string) => Promise<void>;
@@ -62,6 +66,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     demoSet(KEY, u); setUser(u);
   }, []);
 
+  const signInWithGoogle = useCallback(async (next = "/dashboard") => {
+    if (!supabase) throw new Error("O login com Google só está disponível quando o Supabase está configurado.");
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    const redirectTo = `${window.location.origin}${basePath}/entrar?next=${encodeURIComponent(safeInternalPath(next, "/dashboard"))}`;
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+    if (error) throw new Error(error.message);
+  }, []);
+
+  const requestEmailOtp = useCallback(async (email: string) => {
+    if (!supabase) throw new Error("O código por e-mail só está disponível quando o Supabase está configurado.");
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    if (error) throw new Error(error.message);
+  }, []);
+
+  const verifyEmailOtp = useCallback(async (email: string, token: string) => {
+    if (!supabase) throw new Error("A verificação por código só está disponível quando o Supabase está configurado.");
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error || !data.user) throw new Error(error?.message ?? "O código está incorreto ou expirou.");
+    const profile = await supabase.from("profiles").select("full_name, role").eq("id", data.user.id).maybeSingle();
+    setUser({ id: data.user.id, email: data.user.email ?? email, name: profile.data?.full_name ?? data.user.user_metadata?.full_name ?? email.split("@")[0], role: (profile.data?.role as Role) ?? "membro" });
+    setReady(true);
+  }, []);
+
+  const resendSignupOtp = useCallback(async (email: string) => {
+    if (!supabase) throw new Error("O reenvio do código só está disponível quando o Supabase está configurado.");
+    const { error } = await supabase.auth.resend({ type: "signup", email });
+    if (error) throw new Error(error.message);
+  }, []);
+
   const signUp = useCallback(async (name: string, email: string, password: string, next = "/onboarding") => {
     if (supabase) {
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -104,7 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     demoSet(KEY, u); setUser(u);
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signUp, signOut, resetPassword, updatePassword, demoAs }), [user, ready, signIn, signUp, signOut, resetPassword, updatePassword, demoAs]);
+  const value = useMemo(() => ({ user, ready, signIn, signInWithGoogle, requestEmailOtp, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs }), [user, ready, signIn, signInWithGoogle, requestEmailOtp, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

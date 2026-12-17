@@ -5,6 +5,9 @@
 
 ## Auth
 - Ativa Email/Password. Em *Authentication → URL Configuration* define o *Site URL* e adiciona `/entrar` aos *Redirect URLs* (recuperação de palavra-passe).
+- O login Google está ligado através do fornecedor Google em *Authentication → Sign In / Providers*. No Google Auth Platform, o cliente Web `NguevinhaTech Web` usa `https://wrxhjlqvxtwzyxnjbyzy.supabase.co/auth/v1/callback` como URI de redireccionamento autorizado. O Client ID e o Client Secret ficam apenas no painel Supabase.
+- O projecto inclui login por código de e-mail com `signInWithOtp` e `verifyOtp`. O registo confirma a conta com o mesmo código de 6 dígitos e permite reenviar o código.
+- Para os e-mails mostrarem o código em vez de apenas um link, configura SMTP personalizado em *Authentication → Emails → SMTP Settings* e edita os templates **Confirm sign up** e **Magic link or OTP** para incluir `{{ .Token }}`. Não coloques credenciais SMTP no repositório.
 - Um *trigger* (`handle_new_user`) cria a linha em `profiles` ao registar.
 - Papéis: `membro` (padrão), `avaliador`, `moderador`, `administrador`. Só um administrador (ou SQL) altera papéis; a RLS impede o próprio utilizador de se promover.
 
