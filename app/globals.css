@@ -59,10 +59,15 @@ button:active, a:active { transform: translateY(1px); }
 .nav-avatar-button { display: inline-flex; height: 2.35rem; width: 2.35rem; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,.8); border-radius: 999px; background: linear-gradient(145deg, #8b42e8, #5b1eaf); color: #fff; font-weight: 700; box-shadow: 0 4px 10px rgba(84,28,151,.24), inset 0 1px 1px rgba(255,255,255,.4); }
 .nav-avatar-button:hover { transform: translateY(-1px); box-shadow: 0 7px 14px rgba(84,28,151,.28), inset 0 1px 1px rgba(255,255,255,.45); }
 .mobile-menu-panel { background: linear-gradient(145deg, rgba(250,247,255,.96), rgba(237,226,252,.93)); backdrop-filter: blur(18px); }
+.mobile-menu-backdrop { background: rgba(24,12,43,.24); backdrop-filter: blur(3px); }
 .mobile-menu-item { display: flex; min-height: 2.8rem; align-items: center; gap: .7rem; border: 1px solid rgba(112,36,214,.12); border-radius: .85rem; padding: .55rem .7rem; color: #35106c; font-size: .875rem; font-weight: 600; background: linear-gradient(105deg, rgba(255,255,255,.72), rgba(246,239,255,.58)); box-shadow: 0 3px 9px rgba(77,35,136,.08), inset 0 1px 0 rgba(255,255,255,.8); }
 .mobile-menu-item + .mobile-menu-item { margin-top: .4rem; }
 .mobile-menu-item:hover { border-color: rgba(112,36,214,.28); background: rgba(255,255,255,.9); transform: translateX(2px); }
 .mobile-menu-icon { display: inline-flex; height: 1.85rem; width: 1.85rem; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid rgba(112,36,214,.2); border-radius: .65rem; background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(226,206,250,.8)); color: #7024d6; box-shadow: 0 3px 7px rgba(84,28,151,.12), inset 0 1px 1px #fff; }
+.mobile-logout-item { border-color: rgba(220,38,38,.2); color: #b4232b; background: linear-gradient(105deg, rgba(255,255,255,.76), rgba(255,239,240,.74)); }
+.mobile-logout-item:hover { border-color: rgba(220,38,38,.35); background: rgba(255,245,245,.94); }
+.mobile-logout-icon { border-color: rgba(220,38,38,.24); color: #c42d36; background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(255,218,221,.84)); }
+.mobile-logout-label { color: #b4232b; }
 .banner-rotator { position: relative; }
 .banner-orbit { position: absolute; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; pointer-events: none; transform: rotate(-18deg); }
 .banner-orbit-one { right: -2rem; top: -2rem; height: 13rem; width: 23rem; }

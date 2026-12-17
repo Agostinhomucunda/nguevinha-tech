@@ -48,8 +48,8 @@ export function NavBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:gap-4 sm:px-4">
+      <header className={`sticky top-0 border-b border-line bg-white/95 backdrop-blur ${open ? "z-[70]" : "z-40"}`}>
+        <div className="relative z-[80] mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:gap-4 sm:px-4">
           <Logo />
           <nav aria-label="Principal" className="ml-2 hidden items-center gap-1 lg:ml-4 lg:flex">
             {links.map(([label, href]) => <Link key={href} href={user || href !== "/dashboard" ? href : "/"} aria-current={active(href) ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium ${active(href) ? "bg-brand-soft text-brand" : "text-ink hover:bg-brand-soft"}`}>{label}</Link>)}
@@ -64,7 +64,7 @@ export function NavBar() {
               <Link href="/notificacoes" aria-label="Notificações" className="nav-glass-control"><Bell className="h-5 w-5" /></Link>
               <Link href="/mensagens" aria-label="Mensagens" className="nav-glass-control hidden sm:inline-flex"><MessageCircle className="h-5 w-5" /></Link>
               <div className="relative">
-                <button type="button" onClick={() => setMenu((value) => !value)} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="nav-avatar-button">{initial}</button>
+                <button type="button" onClick={() => { setOpen(false); setMenu((value) => !value); }} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="nav-avatar-button">{initial}</button>
                 {menu && <div role="menu" onClick={() => setMenu(false)} className="absolute right-0 z-50 mt-2 w-56 rounded-card border border-line bg-white p-2 shadow-card">
                   <p className="px-3 py-2 text-xs text-muted">{user.name} · {user.role}</p>
                   <MenuLink href="/perfil" icon={<User className="h-4 w-4" />}>O meu perfil</MenuLink>
@@ -76,12 +76,14 @@ export function NavBar() {
               </div>
             </> : <><Button href="/entrar" variant="ghost" size="sm">Entrar</Button><Button href="/criar-conta" variant="outline" size="sm" className="hidden sm:inline-flex">Criar conta</Button></>}
             <Button href="/desafios" variant="gold" size="sm" className="hidden sm:inline-flex">Explorar desafios</Button>
-            <button type="button" onClick={() => setOpen((value) => !value)} className="menu-trigger-button lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <button type="button" onClick={() => { setMenu(false); setOpen((value) => !value); }} className="menu-trigger-button lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {open && <nav aria-label="Menu móvel" className="mobile-menu-panel max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/30 px-3 py-3 shadow-lg lg:hidden">
+        {open && <button type="button" aria-label="Fechar menu" onClick={() => setOpen(false)} className="mobile-menu-backdrop fixed inset-0 z-[50] lg:hidden" />}
+        {open && <nav aria-label="Menu móvel" className="mobile-menu-panel relative z-[70] max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/30 px-3 py-3 shadow-lg lg:hidden">
           {mobileMenuLinks.map(([label, href]) => <Link key={`${label}-${href}`} href={href} onClick={() => setOpen(false)} className="mobile-menu-item"><span className="mobile-menu-icon">{menuIcon(label)}</span><span className="min-w-0 flex-1 truncate">{label}</span><ChevronDown className="h-4 w-4 -rotate-90 text-brand/50" aria-hidden="true" /></Link>)}
-          {user && <button type="button" onClick={logout} className="mobile-menu-item mt-2 w-full text-bad"><span className="mobile-menu-icon text-bad"><LogOut className="h-4 w-4" /></span><span className="flex-1 text-left">Terminar sessão</span></button>}
+          <Button href="/desafios" variant="gold" className="mt-3 w-full">Explorar desafios</Button>
+          {user && <button type="button" onClick={logout} className="mobile-menu-item mobile-logout-item mt-2 w-full"><span className="mobile-menu-icon mobile-logout-icon"><LogOut className="h-4 w-4" /></span><span className="mobile-logout-label flex-1 text-left">Terminar sessão</span></button>}
         </nav>}
       </header>
 
