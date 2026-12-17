@@ -6,7 +6,7 @@ import { AuthCard } from "@/components/AuthCard";
 import { Button, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
-import { validateLogin, type Errors } from "@/lib/validation";
+import { isEmail, validateLogin, type Errors } from "@/lib/validation";
 import { safeInternalPath } from "@/lib/navigation";
 import type { Role } from "@/types";
 
@@ -32,9 +32,11 @@ function LoginForm() {
     try { await signIn(f.email, f.password); router.replace(next); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível entrar."); } finally { setLoading(false); }
   }
   async function sendOtp() {
-    if (!f.email || errors.email) { setErrors({ email: "Introduz um e-mail válido." }); return; }
+    const email = f.email.trim();
+    if (!isEmail(email)) { setErrors({ email: "Introduz um e-mail válido." }); return; }
+    setErrors({});
     setLoading(true); setMsg("");
-    try { await requestEmailOtp(f.email); setOtpSent(true); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível enviar o código."); } finally { setLoading(false); }
+    try { await requestEmailOtp(email); setOtpSent(true); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível enviar o código."); } finally { setLoading(false); }
   }
   async function verifyOtp(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setMsg("");
@@ -57,7 +59,7 @@ function LoginForm() {
         <div className="flex justify-between text-sm"><Link href={`/recuperar-senha?next=${encodeURIComponent(next)}`} className="text-brand hover:underline">Esqueci a palavra-passe</Link><Link href={`/criar-conta?next=${encodeURIComponent(next)}`} className="text-brand hover:underline">Criar conta</Link></div>
       </form> : <form onSubmit={verifyOtp} className="space-y-4" noValidate>
         <Input label="E-mail" type="email" autoComplete="email" value={f.email} onChange={(e) => { setF({ ...f, email: e.target.value }); setOtpSent(false); }} error={errors.email} />
-        {!otpSent ? <><p className="text-sm text-muted">Recebe um código de 6 dígitos no teu e-mail para entrar sem palavra-passe.</p><Button type="button" loading={loading} onClick={() => void sendOtp()} className="w-full" variant="gold">Enviar código</Button></> : <><Input label="Código de verificação" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} /><Button type="submit" loading={loading} className="w-full" variant="gold">Verificar código</Button></>}
+        {!otpSent ? <><p className="text-sm text-muted">Recebe um código de 6 dígitos por e-mail. Se a conta ainda não existir, será criada depois da confirmação.</p><Button type="button" loading={loading} onClick={() => void sendOtp()} className="w-full" variant="gold">Enviar código</Button></> : <><Input label="Código de verificação" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} /><Button type="submit" loading={loading} className="w-full" variant="gold">Verificar código</Button></>}
         {msg && <p role="alert" className="rounded-lg bg-[#FBE3E5] p-2 text-sm text-bad">{msg}</p>}
         <button type="button" onClick={() => { setOtpMode(false); setOtpSent(false); setMsg(""); }} className="w-full text-sm text-brand hover:underline">Voltar ao login com palavra-passe</button>
       </form>}

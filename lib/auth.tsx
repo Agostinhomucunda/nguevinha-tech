@@ -76,7 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestEmailOtp = useCallback(async (email: string) => {
     if (!supabase) throw new Error("O código por e-mail só está disponível quando o Supabase está configurado.");
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    // Permite criar a conta após confirmar o e-mail, desde que os registos estejam activos no Supabase.
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
     if (error) throw new Error(error.message);
   }, []);
 
