@@ -3,13 +3,15 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthCard } from "@/components/AuthCard";
+import { GoogleIcon } from "@/components/GoogleIcon";
 import { Button, Checkbox, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { safeInternalPath } from "@/lib/navigation";
 import { validateRegister, type Errors } from "@/lib/validation";
 
 function CreateAccountForm() {
-  const { signUp, verifyEmailOtp, resendSignupOtp } = useAuth();
+  const { signUp, signInWithGoogle, verifyEmailOtp, resendSignupOtp } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const destination = safeInternalPath(params.get("next"), "/onboarding");
@@ -40,6 +42,10 @@ function CreateAccountForm() {
     setLoading(true); setMsg("");
     try { await resendSignupOtp(f.email); setMsg("Enviámos um novo código."); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível reenviar o código."); } finally { setLoading(false); }
   }
+  async function continueWithGoogle() {
+    setLoading(true); setMsg("");
+    try { await signInWithGoogle(destination); } catch (err) { setMsg(err instanceof Error ? err.message : "Não foi possível continuar com Google."); setLoading(false); }
+  }
 
   return (
     <AuthCard title="Criar conta" subtitle="Grátis. Leva menos de um minuto." pose="vitoria">
@@ -56,6 +62,7 @@ function CreateAccountForm() {
         <Checkbox checked={f.accept} onChange={(e) => setF({ ...f, accept: e.target.checked })} error={errors.accept} label={<>Aceito os termos de utilização e a política de privacidade.</>} />
         {msg && <p role="status" className="rounded-lg bg-brand-soft p-2 text-sm text-brand-dark">{msg}</p>}
         <Button type="submit" loading={loading} className="w-full" variant="gold">Criar conta</Button>
+        {isSupabaseConfigured && <button type="button" onClick={() => void continueWithGoogle()} disabled={loading} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"><GoogleIcon />Continuar com o Google</button>}
         <p className="text-center text-sm">Já tens conta? <Link href="/entrar" className="text-brand hover:underline">Entrar</Link></p>
       </form>}
     </AuthCard>

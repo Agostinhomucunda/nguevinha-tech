@@ -10,7 +10,6 @@ interface AuthCtx {
   ready: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: (next?: string) => Promise<void>;
-  requestEmailOtp: (email: string) => Promise<void>;
   verifyEmailOtp: (email: string, token: string) => Promise<void>;
   resendSignupOtp: (email: string) => Promise<void>;
   signUp: (name: string, email: string, password: string, next?: string) => Promise<boolean>;
@@ -74,13 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(error.message);
   }, []);
 
-  const requestEmailOtp = useCallback(async (email: string) => {
-    if (!supabase) throw new Error("O código por e-mail só está disponível quando o Supabase está configurado.");
-    // Permite criar a conta após confirmar o e-mail, desde que os registos estejam activos no Supabase.
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-    if (error) throw new Error(error.message);
-  }, []);
-
   const verifyEmailOtp = useCallback(async (email: string, token: string) => {
     if (!supabase) throw new Error("A verificação por código só está disponível quando o Supabase está configurado.");
     const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
@@ -138,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     demoSet(KEY, u); setUser(u);
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signInWithGoogle, requestEmailOtp, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs }), [user, ready, signIn, signInWithGoogle, requestEmailOtp, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs]);
+  const value = useMemo(() => ({ user, ready, signIn, signInWithGoogle, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs }), [user, ready, signIn, signInWithGoogle, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
