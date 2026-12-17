@@ -45,11 +45,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!client) { setUser(demoGet<SessionUser | null>(KEY, null)); setReady(true); return; }
     const load = async (id?: string, email?: string) => {
       if (!id) { setUser(null); return; }
-      const { data } = await client.from("profiles").select("full_name, role, area, onboarding_completed").eq("id", id).maybeSingle();
-      setUser({ id, email: email ?? "", name: data?.full_name ?? "Utilizador", role: (data?.role as Role) ?? "membro", onboardingComplete: data?.onboarding_completed ?? !!data?.area });
+      const fallback: SessionUser = { id, email: email ?? "", name: "Utilizador", role: "membro", onboardingComplete: false };
+      try {
+        const { data } = await client.from("profiles").select("full_name, role, area, onboarding_completed").eq("id", id).maybeSingle();
+        setUser({ id, email: email ?? "", name: data?.full_name ?? "Utilizador", role: (data?.role as Role) ?? "membro", onboardingComplete: data?.onboarding_completed ?? !!data?.area });
+      } catch {
+        // A sessão OAuth continua válida mesmo que o perfil ainda não esteja disponível.
+        setUser(fallback);
+      }
     };
-    client.auth.getSession().then(async ({ data }) => { await load(data.session?.user.id, data.session?.user.email); setReady(true); });
-    const { data: sub } = client.auth.onAuthStateChange((_e, s) => { void load(s?.user.id, s?.user.email); });
+    client.auth.getSession().then(async ({ data }) => { await load(data.session?.user.id, data.session?.user.email); setReady(true); }).catch(() => setReady(true));
+    const { data: sub } = client.auth.onAuthStateChange((_e, s) => {
+      // Não consultar o Supabase dentro deste callback: o SDK mantém um lock
+      // interno durante o evento e uma consulta aqui pode bloquear o retorno OAuth.
+      window.setTimeout(() => { void load(s?.user.id, s?.user.email); }, 0);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
