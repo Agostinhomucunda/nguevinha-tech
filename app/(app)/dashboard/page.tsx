@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Award, CalendarDays, ChevronRight, Database, Medal, Plus, Smartphone, Trophy, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, CalendarDays, Database, Megaphone, Plus, Smartphone, Users } from "lucide-react";
 import { ChallengeCard } from "@/components/ChallengeCard";
 import { Mascot } from "@/components/Mascot";
 import { MembershipCard } from "@/components/MembershipCard";
-import { Badge, Button, Card, ErrorState, Spinner } from "@/components/ui";
+import { Button, Card, ErrorState, Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { timeLeftLabel } from "@/lib/domain";
 import { useAsync } from "@/lib/useAsync";
 import { listChallenges } from "@/services/challenges";
 import { listCommunities } from "@/services/communities";
@@ -21,26 +21,14 @@ export default function Dashboard() {
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? "Sem dados"} onRetry={reload} />;
   const { ch, com, ppl } = data;
-  const featured = ch.find((c) => c.demo && c.featured) ?? ch.find((c) => c.featured) ?? ch[0];
-  const soon = ch.filter((c) => c.status === "aberto" && c.id !== featured?.id).slice(0, 3);
+  const soon = ch.filter((c) => c.status === "aberto").slice(0, 3);
   const communities = com.slice(1, 3);
   const people = ppl.slice(0, 3);
 
   return (
     <div className="space-y-6">
       <MembershipCard variant="dashboard" name={user?.name ?? "Membro"} level="Iniciante" xp={1240} />
-      {featured && (
-        <Card className="shine-card relative overflow-hidden border-white/70 bg-gradient-to-br from-white via-brand-soft/80 to-[#f7efff] p-0 shadow-xl backdrop-blur-md">
-          <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-brand/10 blur-2xl" />
-          <div className="relative grid items-center gap-3 p-3 sm:gap-5 sm:p-6 sm:grid-cols-[180px_1fr]">
-            <div className="relative flex min-h-16 items-center justify-center overflow-hidden rounded-xl bg-brand-deep/95 sm:min-h-36 sm:rounded-2xl"><div className="pattern-dots absolute inset-0 opacity-30" /><Mascot pose="apontando" className="relative z-10 h-16 w-auto drop-shadow-xl sm:h-36" /></div>
-            <div className="min-w-0"><div className="flex flex-wrap items-center gap-1.5 sm:gap-2"><Badge tone="gold">Desafio em destaque</Badge><Badge>{featured.category}</Badge></div><h2 className="mt-1.5 text-lg font-bold leading-tight text-brand-dark sm:mt-2 sm:text-2xl">{featured.title}</h2><p className="mt-1 max-w-2xl text-xs leading-4 text-muted sm:text-sm sm:leading-6">{featured.summary}</p><div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted sm:mt-3 sm:text-xs"><span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4 text-brand" />Termina em {timeLeftLabel(featured.deadline)}</span><span>{featured.participants} participantes</span></div>
-              <div className="mt-2 grid w-full max-w-xl grid-cols-3 gap-1.5 rounded-2xl border border-brand/10 bg-white/70 p-1.5 shadow-sm backdrop-blur sm:mt-4 sm:gap-2 sm:p-2"><Prize icon={<Trophy className="h-4 w-4" />} label="1.º lugar" value={featured.prizes.first} tone="text-gold-hover" /><Prize icon={<Medal className="h-4 w-4" />} label="2.º lugar" value={featured.prizes.second} tone="text-brand" /><Prize icon={<Award className="h-4 w-4" />} label="3.º lugar" value={featured.prizes.third} tone="text-muted" /></div>
-              <div className="mt-3 flex flex-wrap gap-2 sm:mt-4"><Button href={`/desafios/${featured.id}/participar`} variant="gold" size="sm" className="px-2 text-[10px] sm:px-3 sm:text-sm">Participar agora</Button><Button href={`/desafios/${featured.id}`} variant="outline" size="sm" className="px-2 text-[10px] sm:px-3 sm:text-sm">Ver todos os detalhes <ChevronRight className="h-4 w-4" /></Button></div>
-            </div>
-          </div>
-        </Card>
-      )}
+      <AnnouncementBanner />
       <section><div className="mb-3"><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} compactMobile demo={c.demo ?? true} />)}</div><Button href="/desafios" variant="outline" size="sm" className="mt-4 w-full">Ver mais</Button></section>
 
       <section>
@@ -68,6 +56,24 @@ function RecommendedCommunity({ name, href }: { name: string; href: string }) {
   return <Link href={href} className="block rounded-xl border border-white/20 bg-white/10 p-3 text-white hover:bg-white/20"><span className="flex items-center justify-between gap-2 text-sm font-semibold"><span className="flex min-w-0 items-center gap-2"><Users className="h-4 w-4 shrink-0 text-[#f6d77c]" /><span className="truncate">{name}</span></span><span className="shrink-0 text-[#f6d77c]">+</span></span><span className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/20 px-2 py-1 text-xs text-white/80"><Plus className="h-3 w-3" /> Participar</span></Link>;
 }
 
-function Prize({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: string }) {
-  return <div className="min-w-0 rounded-xl border border-white/80 bg-white/80 px-1 py-1.5 text-center shadow-sm sm:px-2 sm:py-2"><div className={`flex items-center justify-center gap-0.5 ${tone}`}><span className="scale-75 sm:scale-100">{icon}</span><span className="text-[8px] font-semibold leading-tight sm:text-[11px]">{label}</span></div><p className="mt-1 break-words text-[9px] font-bold leading-tight text-brand-dark sm:truncate sm:text-xs" title={value}>{value}</p></div>;
+const bannerSlides = [
+  { label: "Destaque", tone: "from-[#2b115b] via-[#5c2394] to-[#2d1457]", accent: "bg-[#f5c84b]" },
+  { label: "Anúncio", tone: "from-[#17123f] via-[#38206c] to-[#6d2db0]", accent: "bg-[#8ee6d0]" },
+  { label: "Destaque", tone: "from-[#3a155f] via-[#762b9b] to-[#281047]", accent: "bg-[#ffb36c]" },
+];
+
+function AnnouncementBanner() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % bannerSlides.length), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const slide = bannerSlides[active];
+  return <section aria-label="Anúncios e destaques" className="banner-rotator">
+    <div className={`relative min-h-[7.5rem] overflow-hidden rounded-[1.35rem] bg-gradient-to-r ${slide.tone} p-4 shadow-lg sm:min-h-[10rem] sm:p-7`}>
+      <div className="banner-orbit banner-orbit-one" aria-hidden="true" /><div className="banner-orbit banner-orbit-two" aria-hidden="true" />
+      <div className="relative z-10 flex h-full min-h-[6.8rem] items-center justify-between gap-4 sm:min-h-[8.6rem]"><div className="flex flex-col items-start gap-3"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-white sm:text-xs"><Megaphone className="h-3.5 w-3.5" />{slide.label}</span><span className={`h-1.5 w-16 rounded-full ${slide.accent} shadow-[0_0_18px_rgba(255,255,255,.35)] sm:w-24`} /></div><div className="banner-placeholder-art" aria-hidden="true"><span /><span /><span /></div></div>
+    </div>
+    <div className="mt-3 flex justify-center gap-2" aria-label={`Slide ${active + 1} de ${bannerSlides.length}`}>{bannerSlides.map((item, index) => <button key={`${item.label}-${index}`} type="button" onClick={() => setActive(index)} aria-label={`Mostrar ${item.label.toLowerCase()} ${index + 1}`} aria-current={active === index ? "true" : undefined} className={`h-2.5 w-2.5 rounded-full border transition ${active === index ? "border-brand bg-brand" : "border-[#c9b2dd] bg-transparent"}`} />)}</div>
+  </section>;
 }
