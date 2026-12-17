@@ -7,6 +7,7 @@ import { Mascot } from "@/components/Mascot";
 import { MembershipCard } from "@/components/MembershipCard";
 import { Button, Card, ErrorState, Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { publicPath } from "@/lib/paths";
 import { useAsync } from "@/lib/useAsync";
 import { listChallenges } from "@/services/challenges";
 import { listCommunities } from "@/services/communities";
@@ -57,9 +58,9 @@ function RecommendedCommunity({ name, href }: { name: string; href: string }) {
 }
 
 const bannerSlides = [
-  { label: "Destaque", title: "Ganha com as tuas referências", description: "Partilha oportunidades e acompanha as tuas recompensas.", image: "/assets/banners/banner-referencias.png", accent: "bg-[#f5c84b]" },
-  { label: "Anúncio", title: "Define o teu próximo objetivo", description: "Escolhe um desafio e transforma a tua ideia em resultado.", image: "/assets/banners/banner-objetivo.png", accent: "bg-[#8ee6d0]" },
-  { label: "Destaque", title: "Não percas novos desafios", description: "Activa as notificações e acompanha as oportunidades.", image: "/assets/banners/banner-notificacoes.png", accent: "bg-[#ffb36c]" },
+  { label: "Destaque", title: "Ganha com as tuas referências", description: "Partilha oportunidades e acompanha as tuas recompensas.", image: publicPath("/assets/banners/banner-referencias.png"), accent: "bg-[#f5c84b]" },
+  { label: "Anúncio", title: "Define o teu próximo objetivo", description: "Escolhe um desafio e transforma a tua ideia em resultado.", image: publicPath("/assets/banners/banner-objetivo.png"), accent: "bg-[#8ee6d0]" },
+  { label: "Destaque", title: "Não percas novos desafios", description: "Activa as notificações e acompanha as oportunidades.", image: publicPath("/assets/banners/banner-notificacoes.png"), accent: "bg-[#ffb36c]" },
 ];
 
 function AnnouncementBanner() {
