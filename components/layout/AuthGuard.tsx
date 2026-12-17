@@ -18,7 +18,11 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const blocked = ready && !user && !isPublicPath(path);
-  useEffect(() => { if (blocked) router.replace(`/entrar?next=${encodeURIComponent(path)}`); }, [blocked, path, router]);
-  if (!ready || blocked) return <Spinner label="A verificar sessão…" />;
+  const needsOnboarding = ready && !!user && user.onboardingComplete === false && path !== "/onboarding";
+  useEffect(() => {
+    if (blocked) router.replace(`/entrar?next=${encodeURIComponent(path)}`);
+    else if (needsOnboarding) router.replace("/onboarding");
+  }, [blocked, needsOnboarding, path, router]);
+  if (!ready || blocked || needsOnboarding) return <Spinner label="A verificar o teu perfil…" />;
   return <>{children}</>;
 }

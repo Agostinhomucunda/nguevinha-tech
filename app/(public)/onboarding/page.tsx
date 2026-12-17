@@ -16,7 +16,7 @@ const goals = ["Ganhar prémios", "Construir portfólio", "Aprender", "Conhecer 
 export default function Page() {
   const router = useRouter();
   const toast = useToast();
-  const { user, ready } = useAuth();
+  const { user, ready, completeOnboarding } = useAuth();
   const [step, setStep] = useState(0);
   const [d, setD] = useState({ gender: "" as ProfileGender | "", interests: [] as string[], hobbies: "", area: "Tecnologia", skills: [] as string[], level: "Iniciante", goals: [] as string[] });
   const [error, setError] = useState("");
@@ -34,6 +34,7 @@ export default function Page() {
     if (!d.gender) { setError("Escolhe o avatar de perfil."); return; }
     const onboarding = { ...d, gender: d.gender as ProfileGender };
     void saveOnboarding(user.id, onboarding).then(() => {
+      completeOnboarding();
       toast("Perfil configurado! Bem-vindo à NguevinhaTech.");
       router.push("/dashboard");
     }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Não foi possível guardar o perfil."));

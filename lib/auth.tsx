@@ -16,6 +16,7 @@ interface AuthCtx {
   signOut: () => Promise<void>;
   resetPassword: (email: string, next?: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
+  completeOnboarding: () => void;
   demoAs: (role: Role) => void;
 }
 
@@ -40,8 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!client) { setUser(demoGet<SessionUser | null>(KEY, null)); setReady(true); return; }
     const load = async (id?: string, email?: string) => {
       if (!id) { setUser(null); return; }
-      const { data } = await client.from("profiles").select("full_name, role").eq("id", id).maybeSingle();
-      setUser({ id, email: email ?? "", name: data?.full_name ?? "Utilizador", role: (data?.role as Role) ?? "membro" });
+      const { data } = await client.from("profiles").select("full_name, role, area").eq("id", id).maybeSingle();
+      setUser({ id, email: email ?? "", name: data?.full_name ?? "Utilizador", role: (data?.role as Role) ?? "membro", onboardingComplete: !!data?.area });
     };
     client.auth.getSession().then(async ({ data }) => { await load(data.session?.user.id, data.session?.user.email); setReady(true); });
     const { data: sub } = client.auth.onAuthStateChange((_e, s) => { void load(s?.user.id, s?.user.email); });
@@ -54,10 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error || !data.user) throw new Error("E-mail ou palavra-passe incorretos.");
       const id = data.user.id;
       const emailValue = data.user.email ?? email;
-      setUser({ id, email: emailValue, name: data.user.user_metadata?.full_name ?? emailValue.split("@")[0], role: "membro" });
+      setUser({ id, email: emailValue, name: data.user.user_metadata?.full_name ?? emailValue.split("@")[0], role: "membro", onboardingComplete: false });
       setReady(true);
-      void supabase.from("profiles").select("full_name, role").eq("id", id).maybeSingle().then(({ data: profile }) => {
-        if (profile) setUser((current) => current?.id === id ? { id, email: emailValue, name: profile.full_name ?? current.name, role: (profile.role as Role) ?? "membro" } : current);
+      void supabase.from("profiles").select("full_name, role, area").eq("id", id).maybeSingle().then(({ data: profile }) => {
+        setUser((current) => current?.id === id ? { id, email: emailValue, name: profile?.full_name ?? current.name, role: (profile?.role as Role) ?? "membro", onboardingComplete: !!profile?.area } : current);
       });
       return;
     }
@@ -77,8 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) throw new Error("A verificação por código só está disponível quando o Supabase está configurado.");
     const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
     if (error || !data.user) throw new Error(error?.message ?? "O código está incorreto ou expirou.");
-    const profile = await supabase.from("profiles").select("full_name, role").eq("id", data.user.id).maybeSingle();
-    setUser({ id: data.user.id, email: data.user.email ?? email, name: profile.data?.full_name ?? data.user.user_metadata?.full_name ?? email.split("@")[0], role: (profile.data?.role as Role) ?? "membro" });
+    const profile = await supabase.from("profiles").select("full_name, role, area").eq("id", data.user.id).maybeSingle();
+    setUser({ id: data.user.id, email: data.user.email ?? email, name: profile.data?.full_name ?? data.user.user_metadata?.full_name ?? email.split("@")[0], role: (profile.data?.role as Role) ?? "membro", onboardingComplete: !!profile.data?.area });
     setReady(true);
   }, []);
 
@@ -95,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo } });
       if (error) throw new Error(error.message);
       if (!data.session || !data.user) return false;
-      setUser({ id: data.user.id, email: data.user.email ?? email, name: data.user.user_metadata?.full_name ?? name, role: "membro" });
+      setUser({ id: data.user.id, email: data.user.email ?? email, name: data.user.user_metadata?.full_name ?? name, role: "membro", onboardingComplete: false });
       setReady(true);
       return true;
     }
@@ -124,13 +125,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(error.message);
   }, []);
 
+  const completeOnboarding = useCallback(() => {
+    setUser((current) => current ? { ...current, onboardingComplete: true } : current);
+  }, []);
+
   const demoAs = useCallback((role: Role) => {
     const names: Record<Role, string> = { visitante: "Visitante", membro: "Nelson", avaliador: "Jurado Demo", moderador: "Moderador Demo", administrador: "Admin Demo" };
     const u: SessionUser = { id: "demo-user", name: names[role], email: `${role}@demo.nguevinhatech.ao`, role };
     demoSet(KEY, u); setUser(u);
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signInWithGoogle, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs }), [user, ready, signIn, signInWithGoogle, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, demoAs]);
+  const value = useMemo(() => ({ user, ready, signIn, signInWithGoogle, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, completeOnboarding, demoAs }), [user, ready, signIn, signInWithGoogle, verifyEmailOtp, resendSignupOtp, signUp, signOut, resetPassword, updatePassword, completeOnboarding, demoAs]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

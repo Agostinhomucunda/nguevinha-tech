@@ -75,4 +75,4 @@ export interface Submission {
   status: "rascunho" | "enviada"; submittedAt: string;
 }
 
-export interface SessionUser { id: string; name: string; email: string; role: Role }
+export interface SessionUser { id: string; name: string; email: string; role: Role; onboardingComplete?: boolean }
