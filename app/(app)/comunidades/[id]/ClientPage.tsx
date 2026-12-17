@@ -1,5 +1,5 @@
 "use client";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CalendarDays, Lock, MessageCircle, Pin, Send, ShieldCheck, Users } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -14,6 +14,7 @@ import type { Post } from "@/types";
 export default function Page() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const router = useRouter();
   const toast = useToast();
   const { data, loading, error, reload } = useAsync(async () => ({ c: await getCommunity(id), posts: await listPosts(id) }), [id]);
   const [text, setText] = useState("");
@@ -26,8 +27,13 @@ export default function Page() {
   const allPosts = [...extra, ...posts];
   const pinnedPost = allPosts[0];
   async function publish() {
+    if (!user) { router.replace(`/entrar?next=${encodeURIComponent(`/comunidades/${id}#publicar`)}`); return; }
     if (text.trim().length < 3) return setErr("Escreve algo antes de publicar.");
-    setErr(""); const p = await addPost(id, user?.name ?? "Eu", text.trim()); setExtra([p, ...extra]); setText(""); toast("Publicado!");
+    setErr(""); const p = await addPost(id, user.name, text.trim()); setExtra([p, ...extra]); setText(""); toast("Publicado!");
+  }
+  function reportPost(author: string) {
+    if (!user) { router.replace(`/entrar?next=${encodeURIComponent(`/comunidades/${id}`)}`); return; }
+    void createReport(`Post de ${author} em ${c.name}`, "Denúncia de utilizador"); toast("Denúncia enviada à moderação.", "info");
   }
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -39,7 +45,7 @@ export default function Page() {
         <Card id="publicar" className="scroll-mt-36 border-brand/15 bg-white/80 shadow-card backdrop-blur"><div className="mb-3 flex items-center justify-between"><div><h2 className="font-semibold text-brand-dark">Partilha com a comunidade</h2><p className="text-xs text-muted">Faz uma pergunta, publica uma ideia ou pede feedback.</p></div><Send className="h-5 w-5 text-brand" /></div><Textarea label="Mensagem" value={text} onChange={(e) => setText(e.target.value)} error={err} rows={3} placeholder="O que queres partilhar hoje?" /><div className="mt-3 flex justify-end"><Button variant="gold" onClick={publish}>Publicar</Button></div></Card>
         {allPosts.length === 0 && <EmptyState title="Ainda sem publicações" text="Sê o primeiro a partilhar algo." pose="megafone" />}
         <div className="flex items-center justify-between"><div><h2 className="text-lg font-bold text-brand-dark">Publicações da comunidade</h2><p className="text-sm text-muted">Ideias, perguntas e conversas recentes.</p></div><span className="text-xs text-muted">{allPosts.length} publicações</span></div>
-        {allPosts.map((p) => (<Card key={p.id} className="border-white/70 bg-white/80 shadow-card backdrop-blur"><div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-bold text-brand">{p.author.charAt(0)}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-baseline justify-between gap-2"><p className="text-sm font-semibold text-brand-dark">{p.author}</p><span className="text-xs text-muted">{p.time}</span></div><p className="mt-2 text-sm leading-6 text-ink">{p.text}</p>{p.comments.map((k, i) => <p key={i} className="mt-3 rounded-xl border border-brand/10 bg-brand-soft/60 p-3 text-xs leading-5"><strong>{k.author}</strong><span className="mx-1 text-muted">respondeu</span>{k.text}</p>)}<div className="mt-3 flex items-center gap-4 text-xs"><span className="text-muted">{p.likes} gostos</span><button className="text-bad hover:underline" onClick={() => { void createReport(`Post de ${p.author} em ${c.name}`, "Denúncia de utilizador"); toast("Denúncia enviada à moderação.", "info"); }}>Denunciar</button></div></div></div></Card>))}
+        {allPosts.map((p) => (<Card key={p.id} className="border-white/70 bg-white/80 shadow-card backdrop-blur"><div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-bold text-brand">{p.author.charAt(0)}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-baseline justify-between gap-2"><p className="text-sm font-semibold text-brand-dark">{p.author}</p><span className="text-xs text-muted">{p.time}</span></div><p className="mt-2 text-sm leading-6 text-ink">{p.text}</p>{p.comments.map((k, i) => <p key={i} className="mt-3 rounded-xl border border-brand/10 bg-brand-soft/60 p-3 text-xs leading-5"><strong>{k.author}</strong><span className="mx-1 text-muted">respondeu</span>{k.text}</p>)}<div className="mt-3 flex items-center gap-4 text-xs"><span className="text-muted">{p.likes} gostos</span><button className="text-bad hover:underline" onClick={() => reportPost(p.author)}>Denunciar</button></div></div></div></Card>))}
       </div>
       <aside className="space-y-4"><Card className="border-white/70 bg-white/80 shadow-card backdrop-blur"><h2 className="font-semibold text-brand-dark">Sobre esta comunidade</h2><div className="mt-3 space-y-3 text-sm text-muted"><p className="flex gap-2"><Users className="h-4 w-4 shrink-0 text-brand" />{c.members.toLocaleString("pt-PT")} membros</p><p className="flex gap-2"><Lock className="h-4 w-4 shrink-0 text-brand" />{c.privacy === "publica" ? "Qualquer pessoa pode entrar" : "Acesso controlado pela comunidade"}</p></div></Card><Card className="border-white/70 bg-white/80 shadow-card backdrop-blur"><h2 className="font-semibold text-brand-dark">Regras da comunidade</h2><ul className="mt-3 space-y-2 text-sm text-muted">{c.rules.map((r) => <li key={r} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{r}</li>)}</ul></Card><Card className="border-white/70 bg-white/80 shadow-card backdrop-blur"><h2 className="font-semibold text-brand-dark">Próximo evento</h2>{c.events.length ? c.events.map((e) => <p key={e.title} className="mt-3 flex gap-2 text-sm"><CalendarDays className="h-4 w-4 shrink-0 text-brand" /><span>{e.title}<span className="block text-xs text-muted">{e.date}</span></span></p>) : <p className="mt-1 text-sm text-muted">Sem eventos agendados.</p>}</Card></aside>
     </div>

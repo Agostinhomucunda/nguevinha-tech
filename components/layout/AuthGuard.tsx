@@ -20,8 +20,13 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const blocked = ready && !user && !isPublicPath(path);
   const needsOnboarding = ready && !!user && user.onboardingComplete === false && path !== "/onboarding";
   useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", onPageShow);
     if (blocked) router.replace(`/entrar?next=${encodeURIComponent(path)}`);
     else if (needsOnboarding) router.replace("/onboarding");
+    return () => window.removeEventListener("pageshow", onPageShow);
   }, [blocked, needsOnboarding, path, router]);
   if (!ready || blocked || needsOnboarding) return <Spinner label="A verificar o teu perfil…" />;
   return <>{children}</>;

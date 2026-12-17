@@ -1,16 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bookmark, CalendarClock, MapPin } from "lucide-react";
 import { Badge, Button, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { demoGet, demoSet } from "@/lib/demoDb";
 import { useAsync } from "@/lib/useAsync";
 import { listOpportunities } from "@/services/content";
+import { useAuth } from "@/lib/auth";
 
 const SAVED_KEY = "saved-opportunities";
 
 export default function Page() {
   const toast = useToast();
+  const router = useRouter();
+  const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(listOpportunities, []);
   const [saved, setSaved] = useState<string[]>([]);
   useEffect(() => { setSaved(demoGet<string[]>(SAVED_KEY, [])); }, []);
@@ -18,6 +22,7 @@ export default function Page() {
   if (error || !data) return <ErrorState message={error ?? ""} onRetry={reload} />;
 
   const toggleSave = (id: string) => {
+    if (!user) { router.replace(`/entrar?next=${encodeURIComponent("/oportunidades")}`); return; }
     const next = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id];
     setSaved(next);
     demoSet(SAVED_KEY, next);
@@ -40,7 +45,7 @@ export default function Page() {
             </div>
             <p className="mt-1 flex items-center gap-1 text-[9px] text-muted sm:text-xs"><MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />{o.location}</p>
             <Button size="sm" variant={isSaved ? "gold" : "outline"} className="mt-2 min-h-8 w-full px-1 text-[9px] leading-tight sm:mt-4 sm:px-3 sm:text-sm" aria-pressed={isSaved} onClick={() => toggleSave(o.id)}><Bookmark className={`h-3 w-3 sm:h-4 sm:w-4 ${isSaved ? "fill-current" : ""}`} />{isSaved ? "Guardado" : "Guardar"}</Button>
-            <Button size="sm" className="mt-1 min-h-8 w-full px-1 text-[9px] leading-tight sm:mt-2 sm:px-3 sm:text-sm" disabled={!o.verified} onClick={() => toast("Interesse registado.")}>Tenho interesse</Button>
+            <Button size="sm" className="mt-1 min-h-8 w-full px-1 text-[9px] leading-tight sm:mt-2 sm:px-3 sm:text-sm" disabled={!o.verified} onClick={() => { if (!user) { router.replace(`/entrar?next=${encodeURIComponent("/oportunidades")}`); return; } toast("Interesse registado."); }}>Tenho interesse</Button>
           </Card>;
         })}
       </div>

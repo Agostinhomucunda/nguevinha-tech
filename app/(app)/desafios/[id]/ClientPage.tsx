@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bookmark, Clock, FileText, Trophy, Users } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { CoverBand } from "@/components/ChallengeCard";
@@ -18,13 +19,17 @@ const tabs = [{ id: "desc", label: "Descrição" }, { id: "regras", label: "Regr
 
 function Detail({ c }: { c: Challenge }) {
   const { user } = useAuth();
+  const router = useRouter();
   const toast = useToast();
   const [tab, setTab] = useState("desc");
   const [joined, setJoined] = useState(false);
   const [saved, setSaved] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   useEffect(() => { setSaved(demoGet<string[]>("saved", []).includes(c.id)); if (user) getParticipation(user.id, c.id).then((p) => setJoined(!!p)).catch(() => {}); }, [c.id, user]);
-  const toggleSave = () => { const l = demoGet<string[]>("saved", []); const n = l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id]; demoSet("saved", n); setSaved(n.includes(c.id)); toast(n.includes(c.id) ? "Desafio guardado." : "Removido dos guardados.", "info"); };
+  const toggleSave = () => {
+    if (!user) { router.replace(`/entrar?next=${encodeURIComponent(`/desafios/${c.id}`)}`); return; }
+    const l = demoGet<string[]>("saved", []); const n = l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id]; demoSet("saved", n); setSaved(n.includes(c.id)); toast(n.includes(c.id) ? "Desafio guardado." : "Removido dos guardados.", "info");
+  };
   const open = c.status === "aberto";
   const results = c.status === "resultados_publicados" || c.status === "concluido";
   const [pl, pt] = prizeLabel[c.prizeStatus];

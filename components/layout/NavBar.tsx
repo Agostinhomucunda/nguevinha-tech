@@ -42,8 +42,8 @@ export function NavBar() {
   const logout = async () => {
     setMenu(false);
     setOpen(false);
-    router.replace("/");
     await signOut();
+    router.replace("/");
   };
 
   return (
