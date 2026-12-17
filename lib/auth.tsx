@@ -24,8 +24,12 @@ const Ctx = createContext<AuthCtx | null>(null);
 const KEY = "session";
 
 /** Em demonstração, o papel deriva do e-mail (ex.: admin@..., jurado@..., mod@...). */
+export const ADMIN_EMAIL = "angolano840@gmail.com";
+export const isAdminEmail = (email?: string) => email?.trim().toLowerCase() === ADMIN_EMAIL;
+
 function demoRole(email: string): Role {
   const e = email.toLowerCase();
+  if (isAdminEmail(e)) return "administrador";
   if (e.startsWith("admin")) return "administrador";
   if (e.startsWith("jurado") || e.startsWith("avaliador")) return "avaliador";
   if (e.startsWith("mod")) return "moderador";
@@ -146,4 +150,4 @@ export function useAuth() {
 }
 
 export const staffRoles: Role[] = ["avaliador", "moderador", "administrador"];
-export const canAccessAdmin = (r?: Role) => !!r && staffRoles.includes(r);
+export const canAccessAdmin = (r?: Role, email?: string) => !!r && staffRoles.includes(r) && isAdminEmail(email);

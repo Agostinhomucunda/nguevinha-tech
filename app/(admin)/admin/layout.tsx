@@ -24,14 +24,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, ready } = useAuth();
   const path = usePathname();
   const router = useRouter();
-  const allowed = canAccessAdmin(user?.role);
+  const allowed = canAccessAdmin(user?.role, user?.email);
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const here = [...items].sort((a, b) => b.href.length - a.href.length).find((i) => normalizedPath === i.href || normalizedPath.startsWith(`${i.href}/`));
   const roleOk = !!here && !!user && here.roles.includes(user.role);
   useEffect(() => { if (ready && !user) router.replace(`/entrar?next=${encodeURIComponent(path)}`); }, [ready, user, path, router]);
 
   if (!ready || !user) return <Spinner label="A verificar sessão…" />;
-  if (!allowed || !roleOk) return (<><NavBar /><main id="conteudo" className="mx-auto max-w-xl p-10 text-center"><h1 className="text-xl font-bold text-brand-dark">Sem permissão</h1><p className="mt-2 text-sm text-muted">A tua conta ({user.role}) não tem acesso a esta área. Em demonstração, entra com um e-mail que comece por “admin”, “jurado” ou “mod”.</p><Link href="/dashboard" className="mt-4 inline-block text-brand underline">Voltar ao início</Link></main></>);
+  if (!allowed || !roleOk) return (<><NavBar /><main id="conteudo" className="mx-auto max-w-xl p-10 text-center"><h1 className="text-xl font-bold text-brand-dark">Sem permissão</h1><p className="mt-2 text-sm text-muted">Esta área está reservada ao administrador autorizado.</p><Link href="/dashboard" className="mt-4 inline-block text-brand underline">Voltar ao início</Link></main></>);
 
   return (
     <>

@@ -70,7 +70,7 @@ export function NavBar() {
                   <MenuLink href="/perfil" icon={<User className="h-4 w-4" />}>O meu perfil</MenuLink>
                   <MenuLink href="/participacoes" icon={<User className="h-4 w-4" />}>Minhas participações</MenuLink>
                   <MenuLink href="/definicoes" icon={<Settings className="h-4 w-4" />}>Definições</MenuLink>
-                  {canAccessAdmin(user.role) && <MenuLink href="/admin" icon={<Shield className="h-4 w-4" />}>Back-office</MenuLink>}
+                  {canAccessAdmin(user.role, user.email) && <MenuLink href="/admin" icon={<Shield className="h-4 w-4" />}>Painel administrativo</MenuLink>}
                   <button role="menuitem" onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-bad hover:bg-brand-soft"><LogOut className="h-4 w-4" />Terminar sessão</button>
                 </div>}
               </div>
@@ -82,6 +82,7 @@ export function NavBar() {
         {open && <button type="button" aria-label="Fechar menu" onClick={() => setOpen(false)} className="mobile-menu-backdrop fixed inset-0 z-[50] lg:hidden" />}
         {open && <nav aria-label="Menu móvel" className="mobile-menu-panel relative z-[70] max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/30 px-3 py-3 shadow-lg lg:hidden">
           {mobileMenuLinks.map(([label, href]) => <Link key={`${label}-${href}`} href={href} onClick={() => setOpen(false)} className="mobile-menu-item"><span className="mobile-menu-icon">{menuIcon(label)}</span><span className="min-w-0 flex-1 truncate">{label}</span><ChevronDown className="h-4 w-4 -rotate-90 text-brand/50" aria-hidden="true" /></Link>)}
+          {user && canAccessAdmin(user.role, user.email) && <Link href="/admin" onClick={() => setOpen(false)} className="mobile-menu-item"><span className="mobile-menu-icon"><Shield className="h-4 w-4" /></span><span className="min-w-0 flex-1 truncate">Painel administrativo</span><ChevronDown className="h-4 w-4 -rotate-90 text-brand/50" aria-hidden="true" /></Link>}
           <Button href="/desafios" variant="gold" className="mt-3 w-full">Explorar desafios</Button>
           {user && <button type="button" onClick={logout} className="mobile-menu-item mobile-logout-item mt-2 w-full"><span className="mobile-menu-icon mobile-logout-icon"><LogOut className="h-4 w-4" /></span><span className="mobile-logout-label flex-1 text-left">Terminar sessão</span></button>}
         </nav>}
