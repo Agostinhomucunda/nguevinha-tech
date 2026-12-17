@@ -8,6 +8,7 @@ import { MembershipCard } from "@/components/MembershipCard";
 import { Button, Card, ErrorState, Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { publicPath } from "@/lib/paths";
+import { avatarForName } from "@/lib/avatars";
 import { useAsync } from "@/lib/useAsync";
 import { listChallenges } from "@/services/challenges";
 import { listCommunities } from "@/services/communities";
@@ -28,7 +29,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <MembershipCard variant="dashboard" name={user?.name ?? "Membro"} level="Iniciante" xp={1240} />
+      <MembershipCard variant="dashboard" name={user?.name ?? "Membro"} avatar={avatarForName(user?.name ?? "Membro")} level="Iniciante" xp={1240} />
       <AnnouncementBanner />
       <section><div className="mb-3"><h2 className="text-lg font-bold text-brand-dark">A terminar em breve</h2><p className="text-sm text-muted">Escolhe um desafio e começa a construir o teu próximo resultado.</p></div><div className="grid grid-cols-3 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">{soon.map((c) => <ChallengeCard key={c.id} c={c} compactMobile demo={c.demo ?? true} />)}</div><Button href="/desafios" variant="outline" size="sm" className="mt-4 w-full">Ver mais</Button></section>
 
@@ -42,7 +43,7 @@ export default function Dashboard() {
       <section className="grid grid-cols-3 gap-2 sm:gap-3">
         <Card className="community-panel flex min-h-[250px] flex-col items-center justify-between p-2 text-center sm:min-h-[270px] sm:p-5"><div className="w-full text-left"><p className="flex items-center gap-1 text-[10px] font-bold text-white sm:gap-2 sm:text-sm"><CalendarDays className="h-3 w-3 text-[#f8d66e] sm:h-4 sm:w-4" /> Próximos eventos</p></div><Mascot pose="celebrando" className="h-20 w-auto sm:h-32" /><div><p className="text-[10px] font-semibold leading-tight text-white sm:text-base">Ver agenda das comunidades</p><p className="mt-1 text-[9px] text-white/65 sm:text-xs">Próximo evento em breve</p><Button href="/comunidades" size="sm" variant="outline" className="mt-2 border-white/35 bg-white/10 px-2 text-[9px] text-white hover:bg-white/20 sm:mt-3 sm:px-3 sm:text-sm">Ver agenda</Button></div></Card>
         <Card className="community-panel min-h-[250px] p-2 sm:min-h-[270px] sm:p-5"><div className="rounded-xl border border-[#f2d68e]/70 bg-white/15 px-2 py-2 text-[10px] font-semibold leading-tight text-white sm:px-3 sm:text-sm">Comunidades recomendadas</div><div className="mt-2 space-y-2 sm:mt-3 sm:space-y-3">{communities.map((community) => <RecommendedCommunity key={community.id} name={community.name} href={`/comunidades/${community.id}`} />)}</div></Card>
-        <Card className="community-panel min-h-[250px] p-2 sm:min-h-[270px] sm:p-5"><div className="text-[10px] font-semibold leading-tight text-white sm:text-sm">Pessoas com interesses em comum</div><div className="mt-2 space-y-2 sm:mt-3 sm:space-y-3">{people.map((person) => <Link key={person.id} href={`/perfil/${person.id}`} className="flex items-center gap-1 rounded-xl p-1 text-white hover:bg-white/10 sm:gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#f2d68e] bg-[#6b4385] text-[10px] font-bold sm:h-10 sm:w-10 sm:text-sm">{person.name[0]}</span><span className="min-w-0"><strong className="block truncate text-[10px] sm:text-sm">{person.name}</strong><span className="block truncate text-[9px] text-white/65 sm:text-xs">{person.area}</span></span></Link>)}</div></Card>
+        <Card className="community-panel min-h-[250px] p-2 sm:min-h-[270px] sm:p-5"><div className="text-[10px] font-semibold leading-tight text-white sm:text-sm">Pessoas com interesses em comum</div><div className="mt-2 space-y-2 sm:mt-3 sm:space-y-3">{people.map((person) => <Link key={person.id} href={`/perfil/${person.id}`} className="flex items-center gap-1 rounded-xl p-1 text-white hover:bg-white/10 sm:gap-3"><img src={avatarForName(person.name)} alt="" className="h-7 w-7 shrink-0 rounded-full border-2 border-[#f2d68e] object-cover sm:h-10 sm:w-10" /><span className="min-w-0"><strong className="block truncate text-[10px] sm:text-sm">{person.name}</strong><span className="block truncate text-[9px] text-white/65 sm:text-xs">{person.area}</span></span></Link>)}</div></Card>
       </section>
     </div>
   );

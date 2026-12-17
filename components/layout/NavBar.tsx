@@ -6,6 +6,7 @@ import { Bell, BriefcaseBusiness, ChevronDown, CircleHelp, Compass, Home, Librar
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { canAccessAdmin, useAuth } from "@/lib/auth";
+import { avatarForName } from "@/lib/avatars";
 
 const appLinks: [string, string][] = [["Início", "/dashboard"], ["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"]];
 const publicLinks: [string, string][] = [["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Como funciona", "/sobre"]];
@@ -36,7 +37,6 @@ export function NavBar() {
   const links = user ? appLinks : publicLinks;
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const active = (href: string) => normalizedPath === href || (href !== "/dashboard" && normalizedPath.startsWith(href));
-  const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
   const mobileMenuLinks: [string, string][] = user ? [["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"], ...moreLinks] : publicLinks;
 
   const logout = async () => {
@@ -64,7 +64,7 @@ export function NavBar() {
               <Link href="/notificacoes" aria-label="Notificações" className="nav-glass-control"><Bell className="h-5 w-5" /></Link>
               <Link href="/mensagens" aria-label="Mensagens" className="nav-glass-control hidden sm:inline-flex"><MessageCircle className="h-5 w-5" /></Link>
               <div className="relative">
-                <button type="button" onClick={() => { setOpen(false); setMenu((value) => !value); }} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="nav-avatar-button">{initial}</button>
+                <button type="button" onClick={() => { setOpen(false); setMenu((value) => !value); }} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="nav-avatar-button overflow-hidden p-0"><img src={avatarForName(user.name)} alt="" className="h-full w-full object-cover" /></button>
                 {menu && <div role="menu" onClick={() => setMenu(false)} className="absolute right-0 z-50 mt-2 w-56 rounded-card border border-line bg-white p-2 shadow-card">
                   <p className="px-3 py-2 text-xs text-muted">{user.name} · {user.role}</p>
                   <MenuLink href="/perfil" icon={<User className="h-4 w-4" />}>O meu perfil</MenuLink>

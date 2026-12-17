@@ -38,7 +38,7 @@ export interface Challenge {
 }
 
 export interface Person {
-  id: string; name: string; area: string; skills: string[]; interests: string[];
+  id: string; name: string; avatar?: string; area: string; skills: string[]; interests: string[];
   location: string; level: string; xp: number; bio: string; badges: string[];
   openToCollab: boolean;
 }

@@ -1,8 +1,10 @@
 import { supabase } from "@/lib/supabase/client";
 import { demoGet, demoSet } from "@/lib/demoDb";
+import { avatarForGender, avatarForName, type ProfileGender } from "@/lib/avatars";
 import type { Person } from "@/types";
 
 export interface OnboardingData {
+  gender: ProfileGender;
   interests: string[];
   hobbies: string;
   area: string;
@@ -23,7 +25,7 @@ export interface ProfileSettings {
 function demoProfile(userId: string): Person {
   const onboarding = demoGet<Partial<OnboardingData>>("onboarding", {});
   const settings = demoGet<ProfileSettings>("settings", { name: "Eu", bio: "Completa o teu perfil em Definições.", city: "Angola", showEmail: false, showPhone: false, publishWork: true });
-  return { id: userId, name: settings.name || "Eu", area: onboarding.area ?? "—", skills: onboarding.skills ?? [], interests: onboarding.interests ?? [], location: settings.city || "Angola", level: onboarding.level ?? "Iniciante", xp: 0, bio: settings.bio, badges: [], openToCollab: true };
+  return { id: userId, name: settings.name || "Eu", avatar: avatarForGender(onboarding.gender), area: onboarding.area ?? "—", skills: onboarding.skills ?? [], interests: onboarding.interests ?? [], location: settings.city || "Angola", level: onboarding.level ?? "Iniciante", xp: 0, bio: settings.bio, badges: [], openToCollab: true };
 }
 
 export async function getOwnProfile(userId: string): Promise<Person> {
@@ -47,12 +49,13 @@ export async function getOwnProfile(userId: string): Promise<Person> {
   ]);
   if (interestNamesError) throw new Error(interestNamesError.message);
   if (skillNamesError) throw new Error(skillNamesError.message);
-  return { id: profile.id, name: profile.full_name, area: profile.area ?? "—", skills: (skills ?? []).map((item) => item.name), interests: (interests ?? []).map((item) => item.name), location: profile.location ?? "—", level: profile.level ?? "Iniciante", xp: profile.xp ?? 0, bio: profile.bio ?? "", badges: (awards ?? []).map((item) => item.title), openToCollab: profile.open_to_collab ?? true };
+  const onboarding = demoGet<Partial<OnboardingData>>("onboarding", {});
+  return { id: profile.id, name: profile.full_name, avatar: onboarding.gender ? avatarForGender(onboarding.gender) : avatarForName(profile.full_name), area: profile.area ?? "—", skills: (skills ?? []).map((item) => item.name), interests: (interests ?? []).map((item) => item.name), location: profile.location ?? "—", level: profile.level ?? "Iniciante", xp: profile.xp ?? 0, bio: profile.bio ?? "", badges: (awards ?? []).map((item) => item.title), openToCollab: profile.open_to_collab ?? true };
 }
 
 export async function saveOnboarding(userId: string, data: OnboardingData) {
+  demoSet("onboarding", data);
   if (!supabase || userId === "demo-user") {
-    demoSet("onboarding", data);
     return;
   }
 

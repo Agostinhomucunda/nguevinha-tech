@@ -8,10 +8,11 @@ type MembershipCardProps = {
   name: string;
   level?: string;
   xp?: number;
+  avatar?: string;
   actions?: ReactNode;
 };
 
-export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, actions }: MembershipCardProps) {
+export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, avatar, actions }: MembershipCardProps) {
   const isDashboard = variant === "dashboard";
 
   if (isDashboard) {
@@ -30,8 +31,8 @@ export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, act
             </div>
             <p className="mt-1 text-sm text-white/75">{level} Premium · Nível 1</p>
           </div>
-          <div className="hidden h-20 w-20 items-center justify-center rounded-full border border-[#f6d67f]/35 bg-[#f6d67f]/10 sm:flex" aria-hidden="true">
-            <Sparkles className="h-9 w-9 text-[#ffe28b]" />
+          <div className="hidden h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-[#f6d67f]/60 bg-[#f6d67f]/10 sm:flex" aria-label={`Avatar de ${name}`} role="img">
+            {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <Sparkles className="h-9 w-9 text-[#ffe28b]" aria-hidden="true" />}
           </div>
         </div>
         <div className="relative z-10 mt-3 flex items-center gap-2 text-sm font-semibold">
@@ -57,7 +58,7 @@ export function MembershipCard({ variant, name, level = "Iniciante", xp = 0, act
       <ReferralCoin />
       <div className="membership-grid absolute inset-0 opacity-35" aria-hidden="true" />
       <div className="relative z-10 flex flex-wrap items-center gap-4 sm:gap-5">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-[#f6d782]/70 bg-gradient-to-br from-[#7a32ed] to-[#30105f] text-3xl font-bold text-white shadow-[0_0_0_5px_rgba(246,215,130,.15)] sm:h-24 sm:w-24 sm:text-4xl" aria-hidden="true">{name[0]?.toUpperCase() ?? "N"}</div>
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-[#f6d782]/70 bg-gradient-to-br from-[#7a32ed] to-[#30105f] shadow-[0_0_0_5px_rgba(246,215,130,.15)] sm:h-24 sm:w-24" aria-label={`Avatar de ${name}`} role="img">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-3xl font-bold text-white sm:text-4xl">{name[0]?.toUpperCase() ?? "N"}</span>}</div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-bold sm:text-3xl">{name}</h1>
           <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#f7df9a]/70 bg-[#8e6830]/60 px-2.5 py-1 text-xs font-bold text-[#ffe9a8]"><Crown className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> Membro Premium</span>
