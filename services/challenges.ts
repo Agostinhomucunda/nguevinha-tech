@@ -131,9 +131,9 @@ export async function listSubmissions(userId?: string, challengeId?: string): Pr
   return [...remote, ...localFiltered];
 }
 
-export async function getSubmissionFileUrl(path: string) {
+export async function getSubmissionFileUrl(path: string, fileName?: string) {
   if (!supabase) return null;
-  const { data, error } = await supabase.storage.from("submissions").createSignedUrl(path, 60 * 60);
+  const { data, error } = await supabase.storage.from("submissions").createSignedUrl(path, 60 * 60, fileName ? { download: fileName } : undefined);
   if (error) throw new Error(error.message);
   return data.signedUrl;
 }
