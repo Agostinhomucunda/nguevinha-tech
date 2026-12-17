@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, ChevronDown, Home, LogOut, Menu, MessageCircle, Moon, Settings, Shield, Sun, Trophy, User, Users, X } from "lucide-react";
+import { Bell, BriefcaseBusiness, ChevronDown, CircleHelp, Compass, Home, Library, LogOut, Menu, MessageCircle, Moon, Newspaper, Settings, Shield, Sun, Trophy, User, Users, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { canAccessAdmin, useAuth } from "@/lib/auth";
@@ -81,13 +81,13 @@ export function NavBar() {
               </div>
             </> : <><Button href="/entrar" variant="ghost" size="sm">Entrar</Button><Button href="/criar-conta" variant="outline" size="sm" className="hidden sm:inline-flex">Criar conta</Button></>}
             <Button href="/desafios" variant="gold" size="sm" className="hidden sm:inline-flex">Explorar desafios</Button>
-            <button type="button" onClick={() => setOpen((value) => !value)} className="rounded-lg p-2 hover:bg-brand-soft lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <button type="button" onClick={() => setOpen((value) => !value)} className="menu-trigger-button lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {open && <nav aria-label="Menu móvel" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white px-4 py-3 shadow-lg lg:hidden">
-          {[...links, ...accountLinks, ...(!user ? [["Entrar", "/entrar"] as [string, string], ["Criar conta", "/criar-conta"] as [string, string]] : []), ...(user ? [["Mensagens", "/mensagens"] as [string, string], ["Notificações", "/notificacoes"] as [string, string]] : []), ...moreLinks].map(([label, href]) => <Link key={`${label}-${href}`} href={href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-brand-soft">{label}</Link>)}
-          <Button href="/desafios" variant="gold" className="mt-2 w-full">Explorar desafios</Button>
-          {user && <button type="button" onClick={logout} className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-bad hover:bg-brand-soft"><LogOut className="h-4 w-4" />Terminar sessão</button>}
+        {open && <nav aria-label="Menu móvel" className="mobile-menu-panel max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/30 px-3 py-3 shadow-lg lg:hidden">
+          {[...links, ...accountLinks, ...(!user ? [["Entrar", "/entrar"] as [string, string], ["Criar conta", "/criar-conta"] as [string, string]] : []), ...(user ? [["Mensagens", "/mensagens"] as [string, string], ["Notificações", "/notificacoes"] as [string, string]] : []), ...moreLinks].map(([label, href]) => <Link key={`${label}-${href}`} href={href} onClick={() => setOpen(false)} className="mobile-menu-item"><span className="mobile-menu-icon">{menuIcon(label)}</span><span className="min-w-0 flex-1 truncate">{label}</span><ChevronDown className="h-4 w-4 -rotate-90 text-brand/50" aria-hidden="true" /></Link>)}
+          <Button href="/desafios" variant="gold" className="mt-3 w-full">Explorar desafios</Button>
+          {user && <button type="button" onClick={logout} className="mobile-menu-item mt-2 w-full text-bad"><span className="mobile-menu-icon text-bad"><LogOut className="h-4 w-4" /></span><span className="flex-1 text-left">Terminar sessão</span></button>}
         </nav>}
       </header>
 
@@ -105,4 +105,21 @@ export function NavBar() {
 
 function MenuLink({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
   return <Link role="menuitem" href={href} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-brand-soft">{icon}{children}</Link>;
+}
+
+function menuIcon(label: string) {
+  if (label === "Início") return <Home className="h-4 w-4" />;
+  if (label === "Desafios") return <Trophy className="h-4 w-4" />;
+  if (label === "Comunidades") return <Users className="h-4 w-4" />;
+  if (label === "Descobrir") return <Compass className="h-4 w-4" />;
+  if (label === "Biblioteca") return <Library className="h-4 w-4" />;
+  if (label === "Ranking") return <Trophy className="h-4 w-4" />;
+  if (label === "Notícias") return <Newspaper className="h-4 w-4" />;
+  if (label === "Oportunidades") return <BriefcaseBusiness className="h-4 w-4" />;
+  if (label === "Centro de ajuda") return <CircleHelp className="h-4 w-4" />;
+  if (label === "Notificações") return <Bell className="h-4 w-4" />;
+  if (label === "Mensagens") return <MessageCircle className="h-4 w-4" />;
+  if (label === "O meu perfil") return <User className="h-4 w-4" />;
+  if (label === "Definições") return <Settings className="h-4 w-4" />;
+  return <User className="h-4 w-4" />;
 }
