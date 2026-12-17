@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { BarChart3, BookImage, ClipboardCheck, Flag, Handshake, Trophy, Users, Swords } from "lucide-react";
+import { BarChart3, BookImage, ClipboardCheck, Flag, Gift, Handshake, Trophy, Users, Swords } from "lucide-react";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { NavBar } from "@/components/layout/NavBar";
 import { Spinner } from "@/components/ui";
@@ -15,6 +15,7 @@ const items: { href: string; label: string; icon: React.ReactNode; roles: Role[]
   { href: "/admin/participantes", label: "Participantes e submissões", icon: <Users className="h-4 w-4" />, roles: ["administrador"] },
   { href: "/admin/avaliacao", label: "Avaliação (júri)", icon: <ClipboardCheck className="h-4 w-4" />, roles: ["administrador", "avaliador"] },
   { href: "/admin/resultados", label: "Resultados", icon: <Trophy className="h-4 w-4" />, roles: ["administrador"] },
+  { href: "/admin/levantamentos", label: "Prémios e levantamentos", icon: <Gift className="h-4 w-4" />, roles: ["administrador"] },
   { href: "/admin/biblioteca", label: "Biblioteca", icon: <BookImage className="h-4 w-4" />, roles: ["administrador", "moderador"] },
   { href: "/admin/moderacao", label: "Moderação", icon: <Flag className="h-4 w-4" />, roles: ["administrador", "moderador"] },
   { href: "/admin/patrocinadores", label: "Patrocinadores", icon: <Handshake className="h-4 w-4" />, roles: ["administrador"] },

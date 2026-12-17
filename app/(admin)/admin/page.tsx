@@ -35,7 +35,7 @@ function ParticipationChart({ participations }: { participations: Awaited<Return
 export default function Page() {
   const { data, loading, error, reload } = useAsync(async () => ({
     c: await listAllChallengesAdmin(), r: await listReports(), s: await listSponsors(), a: listAudit(),
-    p: await listParticipations(""), sub: await listSubmissions(""),
+    p: await listParticipations(), sub: await listSubmissions(),
   }), []);
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? ""} onRetry={reload} />;
@@ -51,7 +51,7 @@ export default function Page() {
         {totalPending === 0 ? <p className="mt-4 rounded-lg bg-brand-soft p-3 text-sm text-muted">Não há tarefas pendentes nos dados disponíveis.</p> : <ul className="mt-3 divide-y divide-line">
           {reports.slice(0, 4).map((r) => <li key={`report-${r.id}`}><Link href="/admin/moderacao" className="flex min-w-0 items-center gap-3 py-2.5 hover:text-brand"><ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">Denúncia: {r.target}</span><span className="block truncate text-xs text-muted">{r.reason}</span></span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></li>)}
           {submissions.slice(0, 4).map((s) => <li key={`submission-${s.id}`}><Link href="/admin/participantes" className="flex min-w-0 items-center gap-3 py-2.5 hover:text-brand"><AlertTriangle className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">Avaliar: {s.title}</span><span className="block truncate text-xs text-muted">Submissão enviada · {s.challengeId}</span></span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></li>)}
-          {prizes.slice(0, 4).map((c) => <li key={`prize-${c.id}`}><Link href="/admin/desafios" className="flex min-w-0 items-center gap-3 py-2.5 hover:text-brand"><Gift className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">Confirmar prémio: {c.title}</span><span className="block truncate text-xs text-muted">Estado por confirmar</span></span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></li>)}
+          {prizes.slice(0, 4).map((c) => <li key={`prize-${c.id}`}><Link href="/admin/levantamentos" className="flex min-w-0 items-center gap-3 py-2.5 hover:text-brand"><Gift className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">Confirmar prémio: {c.title}</span><span className="block truncate text-xs text-muted">Estado por confirmar</span></span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></li>)}
         </ul>}
         <p className="mt-2 text-[11px] text-muted">Pendências calculadas a partir dos estados disponíveis; submissões e prémios podem ser dados de demonstração.</p>
       </Card>

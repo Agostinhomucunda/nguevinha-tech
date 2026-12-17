@@ -31,9 +31,9 @@ export default function Page() {
     if (text.trim().length < 3) return setErr("Escreve algo antes de publicar.");
     setErr(""); const p = await addPost(id, user.name, text.trim()); setExtra([p, ...extra]); setText(""); toast("Publicado!");
   }
-  function reportPost(author: string) {
+  async function reportPost(author: string) {
     if (!user) { router.replace(`/entrar?next=${encodeURIComponent(`/comunidades/${id}`)}`); return; }
-    void createReport(`Post de ${author} em ${c.name}`, "Denúncia de utilizador"); toast("Denúncia enviada à moderação.", "info");
+    try { await createReport(`Post de ${author} em ${c.name}`, "Publicação denunciada pela comunidade", "publicação"); toast("Denúncia enviada à moderação.", "info"); } catch (e) { toast(e instanceof Error ? e.message : "Não foi possível enviar a denúncia.", "error"); }
   }
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">

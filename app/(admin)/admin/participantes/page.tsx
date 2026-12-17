@@ -6,7 +6,7 @@ import { useAsync } from "@/lib/useAsync";
 import { listAllChallengesAdmin, listSubmissions } from "@/services/challenges";
 
 export default function Page() {
-  const { data, loading, error, reload } = useAsync(async () => ({ c: await listAllChallengesAdmin(), s: await listSubmissions("") }), []);
+  const { data, loading, error, reload } = useAsync(async () => ({ c: await listAllChallengesAdmin(), s: await listSubmissions() }), []);
   const [id, setId] = useState("");
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? ""} onRetry={reload} />;

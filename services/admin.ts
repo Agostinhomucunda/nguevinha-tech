@@ -1,6 +1,7 @@
 import { challenges as mock } from "@/lib/mock";
 import { demoGet, demoSet, uid, wait } from "@/lib/demoDb";
 import { canTransition, weightedScore } from "@/lib/domain";
+import { supabase } from "@/lib/supabase/client";
 import type { Challenge, ChallengeStatus, Criterion } from "@/types";
 
 // Back-office em demonstração. TODO(supabase): estas operações devem passar por RLS/funções SQL (ver docs/rls.md).
@@ -40,17 +41,35 @@ export async function publishResults(challengeId: string) {
   audit("results.publish", challengeId);
 }
 
-export interface Report { id: string; target: string; reason: string; status: "aberta" | "resolvida"; }
+export interface Report { id: string; target: string; reason: string; status: "aberta" | "resolvida"; createdAt?: string; targetType?: string; }
 const seedReports: Report[] = [
   { id: "r1", target: "Post em “Programadores de Angola”", reason: "Possível spam", status: "aberta" },
   { id: "r2", target: "Perfil de utilizador (demonstração)", reason: "Linguagem ofensiva", status: "aberta" },
 ];
-export const listReports = async () => demoGet<Report[]>("reports", seedReports);
+export const listReports = async () => {
+  if (!supabase) return demoGet<Report[]>("reports", seedReports);
+  const { data, error } = await supabase.from("reports").select("id, target_type, reason, status, created_at").order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => ({ id: r.id, target: r.target_type === "utilizador" ? "Perfil de utilizador" : "Publicação", reason: r.reason, status: r.status === "resolvida" ? "resolvida" as const : "aberta" as const, createdAt: r.created_at, targetType: r.target_type }));
+};
 export async function resolveReport(id: string, action: string) {
+  if (supabase) {
+    const { error } = await supabase.from("reports").update({ status: "resolvida" }).eq("id", id).select("id").single();
+    if (error) throw new Error(error.message);
+    await supabase.from("moderation_actions").insert({ report_id: id, action });
+    return listReports();
+  }
   const next = demoGet<Report[]>("reports", seedReports).map((r) => (r.id === id ? { ...r, status: "resolvida" as const } : r));
   demoSet("reports", next); audit("moderation", `${id}: ${action}`); return next;
 }
-export async function createReport(target: string, reason: string) {
+export async function createReport(target: string, reason: string, targetType: "publicação" | "utilizador" = "publicação") {
+  if (supabase) {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) throw new Error("Inicia sessão para denunciar.");
+    const { error } = await supabase.from("reports").insert({ reporter_id: auth.user.id, target_type: targetType, target_id: null, reason: `${target}: ${reason}` });
+    if (error) throw new Error(error.message);
+    return;
+  }
   demoSet("reports", [{ id: uid("r"), target, reason, status: "aberta" as const }, ...demoGet<Report[]>("reports", seedReports)]);
 }
 
