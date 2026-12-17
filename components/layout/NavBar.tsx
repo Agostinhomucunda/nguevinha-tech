@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { canAccessAdmin, useAuth } from "@/lib/auth";
 import { avatarForName } from "@/lib/avatars";
+import { listNotifications } from "@/services/messages";
 
 const appLinks: [string, string][] = [["Início", "/dashboard"], ["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"]];
 const publicLinks: [string, string][] = [["Desafios", "/desafios"], ["Comunidades", "/comunidades"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Como funciona", "/sobre"]];
@@ -20,12 +21,20 @@ export function NavBar() {
   const [menu, setMenu] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
     const enabled = localStorage.getItem("nguevinha-theme") === "dark";
     setDark(enabled);
     document.documentElement.classList.toggle("dark", enabled);
   }, []);
+
+  useEffect(() => {
+    if (!user) { setUnread(0); return; }
+    let active = true;
+    void listNotifications().then((items) => { if (active) setUnread(items.filter((item) => !item.read).length); }).catch(() => {});
+    return () => { active = false; };
+  }, [user?.id, path]);
 
   const toggleTheme = () => {
     const next = !dark;
@@ -37,7 +46,7 @@ export function NavBar() {
   const links = user ? appLinks : publicLinks;
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const active = (href: string) => normalizedPath === href || (href !== "/dashboard" && normalizedPath.startsWith(href));
-  const mobileMenuLinks: [string, string][] = user ? [["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"], ...moreLinks] : publicLinks;
+  const mobileMenuLinks: [string, string][] = user ? [["Notificações", "/notificacoes"], ["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"], ...moreLinks] : publicLinks;
 
   const logout = async () => {
     setMenu(false);
@@ -61,7 +70,7 @@ export function NavBar() {
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <button type="button" onClick={toggleTheme} aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} aria-pressed={dark} className="nav-glass-control"><span className="sr-only">{dark ? "Modo escuro ativo" : "Modo claro ativo"}</span>{dark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}</button>
             {user ? <>
-              <Link href="/notificacoes" aria-label="Notificações" className="nav-glass-control"><Bell className="h-5 w-5" /></Link>
+              <Link href="/notificacoes" aria-label={unread ? `Notificações: ${unread} não lidas` : "Notificações"} className="nav-glass-control relative"><Bell className="h-5 w-5" />{unread > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white" aria-label={`${unread} não lidas`}>{unread > 99 ? "99+" : unread}</span>}</Link>
               <Link href="/mensagens" aria-label="Mensagens" className="nav-glass-control hidden sm:inline-flex"><MessageCircle className="h-5 w-5" /></Link>
               <div className="relative">
                 <button type="button" onClick={() => { setOpen(false); setMenu((value) => !value); }} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="nav-avatar-button overflow-hidden p-0"><img src={avatarForName(user.name)} alt="" className="h-full w-full object-cover" /></button>

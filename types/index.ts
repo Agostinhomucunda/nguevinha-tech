@@ -56,7 +56,7 @@ export interface Conversation {
   messages: { id: string; from: string; text: string; time: string }[];
 }
 
-export interface Notification { id: string; text: string; time: string; read: boolean; href?: string }
+export interface Notification { id: string; text: string; time: string; read: boolean; href?: string; kind?: "info" | "sucesso" | "erro" }
 export interface NewsItem { id: string; title: string; summary: string; date: string; tag: string }
 export interface Opportunity { id: string; title: string; org: string; type: string; location: string; verified: boolean; description: string }
 export interface Sponsor { id: string; name: string; sector: string; challenges: number; budget: string; fundingStatus: PrizeStatus }

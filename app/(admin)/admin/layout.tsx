@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { BarChart3, BookImage, ClipboardCheck, Flag, Gift, Handshake, Trophy, Users, Swords } from "lucide-react";
+import { BarChart3, BellRing, BookImage, ClipboardCheck, Flag, Gift, Handshake, Trophy, Users, Swords } from "lucide-react";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { NavBar } from "@/components/layout/NavBar";
 import { Spinner } from "@/components/ui";
@@ -19,6 +19,7 @@ const items: { href: string; label: string; group: string; icon: React.ReactNode
   { href: "/admin/biblioteca", label: "Biblioteca", group: "Conteúdo", icon: <BookImage className="h-4 w-4" />, roles: ["administrador", "moderador"] },
   { href: "/admin/moderacao", label: "Denúncias e moderação", group: "Comunidade e segurança", icon: <Flag className="h-4 w-4" />, roles: ["administrador", "moderador"] },
   { href: "/admin/patrocinadores", label: "Patrocinadores", group: "Configuração", icon: <Handshake className="h-4 w-4" />, roles: ["administrador"] },
+  { href: "/admin/notificacoes", label: "Enviar notificações", group: "Configuração", icon: <BellRing className="h-4 w-4" />, roles: ["administrador"] },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

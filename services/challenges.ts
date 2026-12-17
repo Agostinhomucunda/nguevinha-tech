@@ -3,6 +3,7 @@ import { challenges as mock } from "@/lib/mock";
 import { demoGet, demoSet, uid, wait } from "@/lib/demoDb";
 import { isOpenForSubmission } from "@/lib/domain";
 import type { Challenge, ChallengeStatus, Participation, Submission } from "@/types";
+import { createNotification } from "@/services/messages";
 
 function withOverrides(list: Challenge[]): Challenge[] {
   const o = demoGet<Record<string, ChallengeStatus>>("status-overrides", {});
@@ -82,6 +83,7 @@ export async function participate(userId: string, challenge: Challenge, input: {
     if (list.some((p) => p.challengeId === challenge.id)) throw new Error("Já estás inscrito neste desafio.");
     const p: Participation = { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, members: input.members, createdAt: new Date().toISOString(), checklist: {}, status: "sob_analise", categoryAnswers: input.categoryAnswers };
     demoSet("participations", [...list, p]);
+    void createNotification(userId, `A tua inscrição em “${challenge.title}” foi registada. Já podes preparar e enviar o teu trabalho.`, `/desafios/${challenge.id}/trabalho`, "sucesso");
     return p;
   }
   let teamId: string | null = null;
@@ -97,6 +99,7 @@ export async function participate(userId: string, challenge: Challenge, input: {
   }
   const { error } = await supabase.from("challenge_participants").insert({ challenge_id: challenge.dbId, user_id: userId, mode: input.mode, team_id: teamId, claim_keyword_hash: input.keywordHash, category_answers: input.categoryAnswers, status: "sob_analise" });
   if (error) throw new Error(error.code === "23505" ? "Já estás inscrito neste desafio." : error.message);
+  void createNotification(userId, `A tua inscrição em “${challenge.title}” foi registada. Já podes preparar e enviar o teu trabalho.`, `/desafios/${challenge.id}/trabalho`, "sucesso");
   return { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, createdAt: new Date().toISOString(), checklist: {}, status: "sob_analise", categoryAnswers: input.categoryAnswers };
 }
 
@@ -139,6 +142,7 @@ export async function submitWork(userId: string, challenge: Challenge, input: { 
     const version = all.filter((s) => s.challengeId === challenge.id).length + 1;
     const s: Submission = { id: uid("sub"), challengeId: challenge.id, title: input.title, description: input.description, links, files: input.files.map((f) => ({ name: f.name, size: f.size })), version, status: "enviada", submittedAt: new Date().toISOString() };
     demoSet("submissions", [...all, s]);
+    void createNotification(userId, `A submissão “${input.title}” foi recebida. Agora aguarda o resultado do júri.`, `/desafios/${challenge.id}/resultados`, "info");
     return s;
   }
   const { count } = await supabase.from("submissions").select("id", { count: "exact", head: true }).eq("challenge_id", challenge.dbId).eq("user_id", userId);
@@ -160,5 +164,6 @@ export async function submitWork(userId: string, challenge: Challenge, input: { 
     await supabase.from("submissions").delete().eq("id", data.id).eq("user_id", userId);
     throw error;
   }
-  return { id: data.id, challengeId: challenge.id, title: input.title, description: input.description, links, files: input.files.map((f) => ({ name: f.name, size: f.size })), version, status: "enviada", submittedAt: data.submitted_at };
+  void createNotification(userId, `A submissão “${input.title}” foi recebida. Agora aguarda o resultado do júri.`, `/desafios/${challenge.id}/resultados`, "info");
+  return { id: data.id, challengeId: challenge.id, userId, title: input.title, description: input.description, links, files: input.files.map((f) => ({ name: f.name, size: f.size })), version, status: "enviada", submittedAt: data.submitted_at };
 }
