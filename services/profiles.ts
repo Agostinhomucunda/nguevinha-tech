@@ -63,6 +63,7 @@ export async function saveOnboarding(userId: string, data: OnboardingData) {
     area: data.area,
     bio: data.hobbies || null,
     level: data.level,
+    onboarding_completed: true,
   }).eq("id", userId);
   if (profileError) throw new Error(profileError.message);
 
