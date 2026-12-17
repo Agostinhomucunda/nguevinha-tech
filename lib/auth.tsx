@@ -41,8 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!client) { setUser(demoGet<SessionUser | null>(KEY, null)); setReady(true); return; }
     const load = async (id?: string, email?: string) => {
       if (!id) { setUser(null); return; }
-      const { data } = await client.from("profiles").select("full_name, role, area").eq("id", id).maybeSingle();
-      setUser({ id, email: email ?? "", name: data?.full_name ?? "Utilizador", role: (data?.role as Role) ?? "membro", onboardingComplete: !!data?.area });
+      const { data } = await client.from("profiles").select("full_name, role, area, onboarding_completed").eq("id", id).maybeSingle();
+      setUser({ id, email: email ?? "", name: data?.full_name ?? "Utilizador", role: (data?.role as Role) ?? "membro", onboardingComplete: data?.onboarding_completed ?? !!data?.area });
     };
     client.auth.getSession().then(async ({ data }) => { await load(data.session?.user.id, data.session?.user.email); setReady(true); });
     const { data: sub } = client.auth.onAuthStateChange((_e, s) => { void load(s?.user.id, s?.user.email); });
@@ -57,8 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const emailValue = data.user.email ?? email;
       setUser({ id, email: emailValue, name: data.user.user_metadata?.full_name ?? emailValue.split("@")[0], role: "membro", onboardingComplete: false });
       setReady(true);
-      void supabase.from("profiles").select("full_name, role, area").eq("id", id).maybeSingle().then(({ data: profile }) => {
-        setUser((current) => current?.id === id ? { id, email: emailValue, name: profile?.full_name ?? current.name, role: (profile?.role as Role) ?? "membro", onboardingComplete: !!profile?.area } : current);
+      void supabase.from("profiles").select("full_name, role, area, onboarding_completed").eq("id", id).maybeSingle().then(({ data: profile }) => {
+        setUser((current) => current?.id === id ? { id, email: emailValue, name: profile?.full_name ?? current.name, role: (profile?.role as Role) ?? "membro", onboardingComplete: profile?.onboarding_completed ?? !!profile?.area } : current);
       });
       return;
     }
@@ -78,8 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) throw new Error("A verificação por código só está disponível quando o Supabase está configurado.");
     const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
     if (error || !data.user) throw new Error(error?.message ?? "O código está incorreto ou expirou.");
-    const profile = await supabase.from("profiles").select("full_name, role, area").eq("id", data.user.id).maybeSingle();
-    setUser({ id: data.user.id, email: data.user.email ?? email, name: profile.data?.full_name ?? data.user.user_metadata?.full_name ?? email.split("@")[0], role: (profile.data?.role as Role) ?? "membro", onboardingComplete: !!profile.data?.area });
+    const profile = await supabase.from("profiles").select("full_name, role, area, onboarding_completed").eq("id", data.user.id).maybeSingle();
+    setUser({ id: data.user.id, email: data.user.email ?? email, name: profile.data?.full_name ?? data.user.user_metadata?.full_name ?? email.split("@")[0], role: (profile.data?.role as Role) ?? "membro", onboardingComplete: profile.data?.onboarding_completed ?? !!profile.data?.area });
     setReady(true);
   }, []);
 

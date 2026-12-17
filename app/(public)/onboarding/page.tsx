@@ -21,6 +21,7 @@ export default function Page() {
   const [d, setD] = useState({ gender: "" as ProfileGender | "", interests: [] as string[], hobbies: "", area: "Tecnologia", skills: [] as string[], level: "Iniciante", goals: [] as string[] });
   const [error, setError] = useState("");
   useEffect(() => { if (ready && !user) router.replace(`/entrar?next=${encodeURIComponent("/onboarding")}`); }, [ready, user, router]);
+  useEffect(() => { if (ready && user?.onboardingComplete) router.replace("/"); }, [ready, user?.onboardingComplete, router]);
   const toggle = (k: "interests" | "skills" | "goals", v: string) => setD((p) => ({ ...p, [k]: p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v] }));
 
   function next() {
