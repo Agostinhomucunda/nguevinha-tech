@@ -37,12 +37,7 @@ export function NavBar() {
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const active = (href: string) => normalizedPath === href || (href !== "/dashboard" && normalizedPath.startsWith(href));
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
-  const accountLinks: [string, string][] = user ? [
-    ["O meu perfil", "/perfil"],
-    ["Minhas participações", "/participacoes"],
-    ["Definições", "/definicoes"],
-    ...(canAccessAdmin(user.role) ? [["Back-office", "/admin"] as [string, string]] : []),
-  ] : [];
+  const mobileMenuLinks: [string, string][] = user ? [["Descobrir", "/pessoas"], ["Biblioteca", "/biblioteca"], ["Ranking", "/ranking"], ...moreLinks] : publicLinks;
 
   const logout = async () => {
     setMenu(false);
@@ -64,12 +59,12 @@ export function NavBar() {
             </div>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <button type="button" onClick={toggleTheme} aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} aria-pressed={dark} className="rounded-lg p-2 text-ink hover:bg-brand-soft"><span className="sr-only">{dark ? "Modo escuro ativo" : "Modo claro ativo"}</span>{dark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}</button>
+            <button type="button" onClick={toggleTheme} aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"} aria-pressed={dark} className="nav-glass-control"><span className="sr-only">{dark ? "Modo escuro ativo" : "Modo claro ativo"}</span>{dark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}</button>
             {user ? <>
-              <Link href="/notificacoes" aria-label="Notificações" className="rounded-lg p-2 hover:bg-brand-soft"><Bell className="h-5 w-5" /></Link>
-              <Link href="/mensagens" aria-label="Mensagens" className="hidden rounded-lg p-2 hover:bg-brand-soft sm:block"><MessageCircle className="h-5 w-5" /></Link>
+              <Link href="/notificacoes" aria-label="Notificações" className="nav-glass-control"><Bell className="h-5 w-5" /></Link>
+              <Link href="/mensagens" aria-label="Mensagens" className="nav-glass-control hidden sm:inline-flex"><MessageCircle className="h-5 w-5" /></Link>
               <div className="relative">
-                <button type="button" onClick={() => setMenu((value) => !value)} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-semibold text-white">{initial}</button>
+                <button type="button" onClick={() => setMenu((value) => !value)} aria-haspopup="menu" aria-expanded={menu} aria-label="Menu da conta" className="nav-avatar-button">{initial}</button>
                 {menu && <div role="menu" onClick={() => setMenu(false)} className="absolute right-0 z-50 mt-2 w-56 rounded-card border border-line bg-white p-2 shadow-card">
                   <p className="px-3 py-2 text-xs text-muted">{user.name} · {user.role}</p>
                   <MenuLink href="/perfil" icon={<User className="h-4 w-4" />}>O meu perfil</MenuLink>
@@ -85,8 +80,7 @@ export function NavBar() {
           </div>
         </div>
         {open && <nav aria-label="Menu móvel" className="mobile-menu-panel max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/30 px-3 py-3 shadow-lg lg:hidden">
-          {[...links, ...accountLinks, ...(!user ? [["Entrar", "/entrar"] as [string, string], ["Criar conta", "/criar-conta"] as [string, string]] : []), ...(user ? [["Mensagens", "/mensagens"] as [string, string], ["Notificações", "/notificacoes"] as [string, string]] : []), ...moreLinks].map(([label, href]) => <Link key={`${label}-${href}`} href={href} onClick={() => setOpen(false)} className="mobile-menu-item"><span className="mobile-menu-icon">{menuIcon(label)}</span><span className="min-w-0 flex-1 truncate">{label}</span><ChevronDown className="h-4 w-4 -rotate-90 text-brand/50" aria-hidden="true" /></Link>)}
-          <Button href="/desafios" variant="gold" className="mt-3 w-full">Explorar desafios</Button>
+          {mobileMenuLinks.map(([label, href]) => <Link key={`${label}-${href}`} href={href} onClick={() => setOpen(false)} className="mobile-menu-item"><span className="mobile-menu-icon">{menuIcon(label)}</span><span className="min-w-0 flex-1 truncate">{label}</span><ChevronDown className="h-4 w-4 -rotate-90 text-brand/50" aria-hidden="true" /></Link>)}
           {user && <button type="button" onClick={logout} className="mobile-menu-item mt-2 w-full text-bad"><span className="mobile-menu-icon text-bad"><LogOut className="h-4 w-4" /></span><span className="flex-1 text-left">Terminar sessão</span></button>}
         </nav>}
       </header>
