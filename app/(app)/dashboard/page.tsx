@@ -73,7 +73,7 @@ function AnnouncementBanner() {
   const slide = bannerSlides[active];
   return <section aria-label="Anúncios e destaques" className="banner-rotator">
     <link rel="preload" as="image" href={bannerSlides[0].image} />
-    <div className="relative aspect-[16/7] min-h-[8.5rem] overflow-hidden rounded-[1.35rem] bg-[#2b115b] p-4 shadow-lg sm:min-h-[11rem] sm:p-7">
+    <div className="relative aspect-[16/7] min-h-[8.5rem] overflow-hidden rounded-[1.35rem] bg-[#2b115b] p-4 shadow-lg sm:min-h-[11rem] sm:p-7 md:aspect-[16/5]">
       <img src={slide.image} alt="" className="banner-image" aria-hidden="true" loading={active === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={active === 0 ? "high" : "auto"} />
       <div className="banner-image-shade" aria-hidden="true" />
       <div className="relative z-10 flex h-full min-h-[6.8rem] items-center justify-between gap-4 sm:min-h-[8.6rem]"><div className="banner-copy flex max-w-[68%] flex-col items-start gap-2 sm:max-w-[54%] sm:gap-3"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-white shadow-lg backdrop-blur-sm sm:text-xs"><Megaphone className="h-3.5 w-3.5" />{slide.label}</span><h3 className="text-base font-extrabold leading-tight text-white drop-shadow-sm sm:text-2xl">{slide.title}</h3><p className="hidden text-xs leading-5 text-white/80 sm:block sm:text-sm">{slide.description}</p><span className={`h-1.5 w-16 rounded-full ${slide.accent} shadow-[0_0_18px_rgba(255,255,255,.35)] sm:w-24`} /></div></div>
