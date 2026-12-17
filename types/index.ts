@@ -72,7 +72,7 @@ export interface Participation {
 }
 
 export interface Submission {
-  id: string; challengeId: string; title: string; description: string;
+  id: string; challengeId: string; userId?: string; userName?: string; title: string; description: string;
   links: string[]; files: { name: string; size: number }[]; version: number;
   status: "rascunho" | "enviada"; submittedAt: string;
 }

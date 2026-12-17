@@ -118,12 +118,12 @@ export async function toggleChecklist(userId: string, challengeId: string, item:
 export async function listSubmissions(userId?: string, challengeId?: string): Promise<Submission[]> {
   const local = typeof window !== "undefined" ? demoGet<Submission[]>("submissions", []) : [];
   if (!supabase) { await wait(150); return challengeId ? local.filter((s) => s.challengeId === challengeId) : local; }
-  let q = supabase.from("submissions").select("id, title, description, links, version, status, submitted_at, challenges(slug), submission_files(name,size)");
+  let q = supabase.from("submissions").select("id, user_id, title, description, links, version, status, submitted_at, challenges(slug), profiles(full_name), submission_files(name,size)");
   if (userId?.trim()) q = q.eq("user_id", userId.trim());
   if (challengeId?.trim()) q = q.eq("challenges.slug", challengeId.trim());
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  const remote = (data ?? []).map((r: any) => ({ id: r.id, challengeId: r.challenges?.slug, title: r.title, description: r.description, links: r.links ?? [], files: r.submission_files ?? [], version: r.version, status: r.status, submittedAt: r.submitted_at }));
+  const remote = (data ?? []).map((r: any) => ({ id: r.id, challengeId: r.challenges?.slug, userId: r.user_id, userName: r.profiles?.full_name, title: r.title, description: r.description, links: r.links ?? [], files: r.submission_files ?? [], version: r.version, status: r.status, submittedAt: r.submitted_at }));
   const localFiltered = challengeId ? local.filter((s) => s.challengeId === challengeId) : local;
   return [...remote, ...localFiltered];
 }
