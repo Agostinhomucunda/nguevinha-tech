@@ -53,9 +53,21 @@ export const challenges: Challenge[] = [
     prizes: { first: "80 000 Kz", second: "45 000 Kz", third: "25 000 Kz" }, prizeStatus: "em_entrega", cover: "stripes",
     deliverables: ["Vídeo ou slides (até 3 minutos)"],
     criteria: [{ name: "Clareza", weight: 40 }, { name: "Exatidão", weight: 30 }, { name: "Exemplos", weight: 30 }], ...std },
+  { id: "fotografia-bairro", title: "O teu bairro em cinco fotografias", category: "Fotografia", level: "Iniciante",
+    summary: "Conta uma história do teu bairro através de cinco imagens originais.", description: "Escolhe um lugar, pessoa ou momento que represente a vida da tua comunidade. Cria uma pequena série fotográfica com legenda e contexto.",
+    mode: "individual", status: "aberto", deadline: "2027-02-12T23:59:00", participants: 18, sponsor: "Galeria exemplo (demonstração)",
+    prizes: { first: "75 000 Kz", second: "45 000 Kz", third: "25 000 Kz" }, prizeStatus: "por_confirmar", cover: "rings",
+    deliverables: ["Cinco fotografias JPG", "Texto curatorial até 300 palavras", "Declaração de autorização das pessoas retratadas"],
+    criteria: [{ name: "Narrativa visual", weight: 35 }, { name: "Composição", weight: 30 }, { name: "Originalidade", weight: 20 }, { name: "Contexto", weight: 15 }], ...std },
+  { id: "robotica-escolar", title: "Protótipo para melhorar a escola", category: "Tecnologia", level: "Avançado",
+    summary: "Constrói um protótipo simples que torne a escola mais segura, inclusiva ou sustentável.", description: "Pensa num desafio concreto da tua escola ou comunidade educativa e apresenta um protótipo físico ou digital que possa ser testado.",
+    mode: "ambos", status: "aberto", deadline: "2027-02-20T23:59:00", participants: 12, sponsor: "Fundação Inova (demonstração)",
+    prizes: { first: "300 000 Kz", second: "175 000 Kz", third: "100 000 Kz" }, prizeStatus: "financiado", cover: "stripes", maxTeam: 5,
+    deliverables: ["Protótipo funcional ou maquete", "Vídeo de demonstração até 3 minutos", "Ficha técnica com materiais e custos"],
+    criteria: [{ name: "Impacto na escola", weight: 30 }, { name: "Funcionamento", weight: 30 }, { name: "Viabilidade", weight: 25 }, { name: "Apresentação", weight: 15 }], ...std },
 ];
 
-export const categories = ["Tecnologia", "Design", "Conteúdo", "Empreendedorismo", "Música", "Educação"];
+export const categories = ["Tecnologia", "Design", "Conteúdo", "Empreendedorismo", "Música", "Educação", "Fotografia"];
 
 export const people: Person[] = [
   { id: "ana-mendes", name: "Ana Mendes", area: "Design", skills: ["UI", "Branding", "Figma"], interests: ["Design", "Educação"], location: "Luanda", level: "Nível 4", xp: 2140, bio: "Designer apaixonada por soluções para a comunidade.", badges: ["1.º lugar Identidade 2026", "Mentora"], openToCollab: true },

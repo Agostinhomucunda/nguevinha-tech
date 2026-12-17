@@ -11,8 +11,8 @@ function withOverrides(list: Challenge[]): Challenge[] {
 
 const SELECT = "id, slug, title, summary, description, level, mode, status, deadline, max_team, prize_first, prize_second, prize_third, prize_status, featured, cover_style, challenge_categories(name), sponsors(name), challenge_rules(position,text), challenge_criteria(name,weight), challenge_deliverables(position,text), challenge_faqs(question,answer), challenge_participants(count)";
 const DEMO_PARTICIPATIONS: Participation[] = [
-  { challengeId: "identidade-visual", mode: "individual", createdAt: "2026-12-04T10:00:00.000Z", checklist: { briefing: true, pesquisa: true } },
-  { challengeId: "app-bairro", mode: "equipa", teamName: "Bairro Digital", members: ["Carlos Júnior", "Ana Mendes"], createdAt: "2026-12-01T10:00:00.000Z", checklist: { problema: true } },
+  { challengeId: "identidade-visual", mode: "individual", createdAt: "2026-12-04T10:00:00.000Z", checklist: { briefing: true, pesquisa: true }, status: "sob_analise" },
+  { challengeId: "app-bairro", mode: "equipa", teamName: "Bairro Digital", members: ["Carlos Júnior", "Ana Mendes"], createdAt: "2026-12-01T10:00:00.000Z", checklist: { problema: true }, status: "sob_analise" },
 ];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -58,9 +58,9 @@ export async function getChallenge(id: string): Promise<Challenge | null> {
 /* ---------- participações ---------- */
 export async function listParticipations(userId: string): Promise<Participation[]> {
   if (!supabase) { await wait(150); return demoGet<Participation[]>("participations", DEMO_PARTICIPATIONS); }
-  const { data, error } = await supabase.from("challenge_participants").select("mode, created_at, challenges(slug), teams(name)").eq("user_id", userId);
+  const { data, error } = await supabase.from("challenge_participants").select("mode, created_at, status, category_answers, challenges(slug), teams(name)").eq("user_id", userId);
   if (error) throw new Error(error.message);
-  return (data ?? []).map((r: any) => ({ challengeId: r.challenges?.slug, mode: r.mode, teamName: r.teams?.name, createdAt: r.created_at, checklist: {} }));
+  return (data ?? []).map((r: any) => ({ challengeId: r.challenges?.slug, mode: r.mode, teamName: r.teams?.name, createdAt: r.created_at, checklist: {}, status: r.status ?? "sob_analise", categoryAnswers: r.category_answers ?? {} }));
 }
 
 export async function getParticipation(userId: string, challengeId: string) {
@@ -70,13 +70,13 @@ export async function getParticipation(userId: string, challengeId: string) {
   return { ...participation, checklist: saved[challengeId] ?? {} };
 }
 
-export async function participate(userId: string, challenge: Challenge, input: { mode: "individual" | "equipa"; teamName?: string; members?: string[] }): Promise<Participation> {
+export async function participate(userId: string, challenge: Challenge, input: { mode: "individual" | "equipa"; teamName?: string; members?: string[]; keywordHash: string; categoryAnswers: Record<string, string> }): Promise<Participation> {
   if (challenge.status !== "aberto" || new Date(challenge.deadline).getTime() <= Date.now()) throw new Error("Este desafio já não está aberto a participações.");
   if (!supabase || !challenge.dbId) {
     await wait();
     const list = demoGet<Participation[]>("participations", DEMO_PARTICIPATIONS);
     if (list.some((p) => p.challengeId === challenge.id)) throw new Error("Já estás inscrito neste desafio.");
-    const p: Participation = { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, members: input.members, createdAt: new Date().toISOString(), checklist: {} };
+    const p: Participation = { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, members: input.members, createdAt: new Date().toISOString(), checklist: {}, status: "sob_analise", categoryAnswers: input.categoryAnswers };
     demoSet("participations", [...list, p]);
     return p;
   }
@@ -91,9 +91,9 @@ export async function participate(userId: string, challenge: Challenge, input: {
       throw new Error(memberError.message);
     }
   }
-  const { error } = await supabase.from("challenge_participants").insert({ challenge_id: challenge.dbId, user_id: userId, mode: input.mode, team_id: teamId });
+  const { error } = await supabase.from("challenge_participants").insert({ challenge_id: challenge.dbId, user_id: userId, mode: input.mode, team_id: teamId, claim_keyword_hash: input.keywordHash, category_answers: input.categoryAnswers, status: "sob_analise" });
   if (error) throw new Error(error.code === "23505" ? "Já estás inscrito neste desafio." : error.message);
-  return { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, createdAt: new Date().toISOString(), checklist: {} };
+  return { challengeId: challenge.id, mode: input.mode, teamName: input.teamName, createdAt: new Date().toISOString(), checklist: {}, status: "sob_analise", categoryAnswers: input.categoryAnswers };
 }
 
 export async function toggleChecklist(userId: string, challengeId: string, item: string) {

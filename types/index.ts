@@ -67,6 +67,8 @@ export interface RankingRow { pos: number; name: string; area: string; points: n
 export interface Participation {
   challengeId: string; mode: "individual" | "equipa"; teamName?: string;
   members?: string[]; createdAt: string; checklist: Record<string, boolean>;
+  status?: "sob_analise" | "aprovada" | "rejeitada";
+  categoryAnswers?: Record<string, string>;
 }
 
 export interface Submission {

@@ -8,6 +8,8 @@ export function generateStaticParams() {
     { id: "ideia-negocio" },
     { id: "beat-semtitulo" },
     { id: "ciencia-3min" },
+    { id: "fotografia-bairro" },
+    { id: "robotica-escolar" },
   ];
 }
 
