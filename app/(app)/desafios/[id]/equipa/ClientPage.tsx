@@ -32,7 +32,7 @@ function Team({ c }: { c: Challenge }) {
       if (isSupabaseConfigured && p?.mode === "equipa") setMembers([{ name: user.name, role: "Líder" }]);
     }).catch((err) => { if (active) setRemoteError(err instanceof Error ? err.message : "Não foi possível carregar a equipa."); }).finally(() => { if (active) setRemoteLoading(false); });
     return () => { active = false; };
-  }, [c.id, key, user?.id, user?.name]);
+  }, [c.id, key, user, user?.id, user?.name]);
   const save = (m: Member[]) => { setMembers(m); demoSet(key, m); };
   if (remoteLoading) return <Spinner label="A carregar a participação…" />;
   if (isSupabaseConfigured && remoteError) return <Card className="text-sm text-bad"><p role="alert">{remoteError}</p></Card>;
