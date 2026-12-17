@@ -57,9 +57,9 @@ function RecommendedCommunity({ name, href }: { name: string; href: string }) {
 }
 
 const bannerSlides = [
-  { label: "Destaque", image: "/assets/banners/banner-referencias.png", accent: "bg-[#f5c84b]" },
-  { label: "Anúncio", image: "/assets/banners/banner-objetivo.png", accent: "bg-[#8ee6d0]" },
-  { label: "Destaque", image: "/assets/banners/banner-notificacoes.png", accent: "bg-[#ffb36c]" },
+  { label: "Destaque", title: "Ganha com as tuas referências", description: "Partilha oportunidades e acompanha as tuas recompensas.", image: "/assets/banners/banner-referencias.png", accent: "bg-[#f5c84b]" },
+  { label: "Anúncio", title: "Define o teu próximo objetivo", description: "Escolhe um desafio e transforma a tua ideia em resultado.", image: "/assets/banners/banner-objetivo.png", accent: "bg-[#8ee6d0]" },
+  { label: "Destaque", title: "Não percas novos desafios", description: "Activa as notificações e acompanha as oportunidades.", image: "/assets/banners/banner-notificacoes.png", accent: "bg-[#ffb36c]" },
 ];
 
 function AnnouncementBanner() {
@@ -73,7 +73,7 @@ function AnnouncementBanner() {
     <div className="relative min-h-[7.5rem] overflow-hidden rounded-[1.35rem] bg-[#2b115b] p-4 shadow-lg sm:min-h-[10rem] sm:p-7">
       <img src={slide.image} alt="" className="banner-image" aria-hidden="true" />
       <div className="banner-image-shade" aria-hidden="true" />
-      <div className="relative z-10 flex h-full min-h-[6.8rem] items-center justify-between gap-4 sm:min-h-[8.6rem]"><div className="flex flex-col items-start gap-3"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-white shadow-lg backdrop-blur-sm sm:text-xs"><Megaphone className="h-3.5 w-3.5" />{slide.label}</span><span className={`h-1.5 w-16 rounded-full ${slide.accent} shadow-[0_0_18px_rgba(255,255,255,.35)] sm:w-24`} /></div></div>
+      <div className="relative z-10 flex h-full min-h-[6.8rem] items-center justify-between gap-4 sm:min-h-[8.6rem]"><div className="banner-copy flex max-w-[68%] flex-col items-start gap-2 sm:max-w-[54%] sm:gap-3"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-white shadow-lg backdrop-blur-sm sm:text-xs"><Megaphone className="h-3.5 w-3.5" />{slide.label}</span><h3 className="text-base font-extrabold leading-tight text-white drop-shadow-sm sm:text-2xl">{slide.title}</h3><p className="hidden text-xs leading-5 text-white/80 sm:block sm:text-sm">{slide.description}</p><span className={`h-1.5 w-16 rounded-full ${slide.accent} shadow-[0_0_18px_rgba(255,255,255,.35)] sm:w-24`} /></div></div>
     </div>
     <div className="mt-3 flex justify-center gap-2" aria-label={`Slide ${active + 1} de ${bannerSlides.length}`}>{bannerSlides.map((item, index) => <button key={`${item.label}-${index}`} type="button" onClick={() => setActive(index)} aria-label={`Mostrar ${item.label.toLowerCase()} ${index + 1}`} aria-current={active === index ? "true" : undefined} className={`h-2.5 w-2.5 rounded-full border transition ${active === index ? "border-brand bg-brand" : "border-[#c9b2dd] bg-transparent"}`} />)}</div>
   </section>;
